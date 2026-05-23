@@ -1,0 +1,77 @@
+@use 'sass:color';
+
+// === Brand Colors ===
+$color-primary: #409eff !default;
+$color-success: #67c23a !default;
+$color-warning: #e6a23c !default;
+$color-danger: #f56c6c !default;
+$color-info: #909399 !default;
+
+$color-white: #ffffff !default;
+$color-black: #000000 !default;
+
+// === Text Colors ===
+$text-primary: #303133 !default;
+$text-regular: #606266 !default;
+$text-secondary: #909399 !default;
+$text-placeholder: #a8abb2 !default;
+$text-disabled: #c0c4cc !default;
+
+// === Border Colors ===
+$border-color-base: #dcdfe6 !default;
+$border-color-light: #e4e7ed !default;
+$border-color-lighter: #ebeef5 !default;
+$border-color-extra-light: #f2f6fc !default;
+
+// === Background Colors ===
+$bg-color: #ffffff !default;
+$bg-color-page: #f2f3f5 !default;
+$bg-color-disabled: #f5f7fa !default;
+
+// === Color Map (for mixin iteration) ===
+$colors: (
+  primary: $color-primary,
+  success: $color-success,
+  warning: $color-warning,
+  danger: $color-danger,
+  info: $color-info,
+);
+
+// === Color scale generator ===
+@mixin color-scale($type, $base) {
+  --q-color-#{$type}: #{$base};
+  --q-color-#{$type}-light-3: #{color.mix($color-white, $base, 30%)};
+  --q-color-#{$type}-light-5: #{color.mix($color-white, $base, 50%)};
+  --q-color-#{$type}-light-7: #{color.mix($color-white, $base, 70%)};
+  --q-color-#{$type}-light-8: #{color.mix($color-white, $base, 80%)};
+  --q-color-#{$type}-light-9: #{color.mix($color-white, $base, 90%)};
+  --q-color-#{$type}-dark-2: #{color.mix($color-black, $base, 20%)};
+}
+
+// === CSS Variables (theme-able) ===
+:root {
+  --q-color-white: #{$color-white};
+  --q-color-black: #{$color-black};
+
+  @each $type, $base in $colors {
+    @include color-scale($type, $base);
+  }
+
+  // Text
+  --q-text-primary: #{$text-primary};
+  --q-text-regular: #{$text-regular};
+  --q-text-secondary: #{$text-secondary};
+  --q-text-placeholder: #{$text-placeholder};
+  --q-text-disabled: #{$text-disabled};
+
+  // Border
+  --q-border-color-base: #{$border-color-base};
+  --q-border-color-light: #{$border-color-light};
+  --q-border-color-lighter: #{$border-color-lighter};
+  --q-border-color-extra-light: #{$border-color-extra-light};
+
+  // Background
+  --q-bg-color: #{$bg-color};
+  --q-bg-color-page: #{$bg-color-page};
+  --q-bg-color-disabled: #{$bg-color-disabled};
+}

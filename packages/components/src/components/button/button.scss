@@ -1,0 +1,137 @@
+@use '../../styles/variables.scss' as *;
+@use '../../styles/mixins.scss' as *;
+
+@include b(button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: $font-family;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  border: 1px solid var(--q-border-color-base);
+  background-color: var(--q-bg-color);
+  color: var(--q-text-regular);
+  outline: none;
+  transition: all $transition-duration-base ease;
+  -webkit-appearance: none;
+
+  // === Sizes ===
+  @include m(default) {
+    @include size-variant(10px, 20px, $font-size-base, $border-radius-base);
+  }
+
+  @include m(large) {
+    @include size-variant(12px, 24px, $font-size-large, $border-radius-base);
+  }
+
+  @include m(small) {
+    @include size-variant(7px, 15px, $font-size-small, $border-radius-small);
+  }
+
+  // === Type variants ===
+  @include m(primary) {
+    @include color-variant(primary);
+  }
+
+  @include m(success) {
+    @include color-variant(success);
+  }
+
+  @include m(warning) {
+    @include color-variant(warning);
+  }
+
+  @include m(danger) {
+    @include color-variant(danger);
+  }
+
+  @include m(info) {
+    @include color-variant(info);
+  }
+
+  @include m(default) {
+    &:hover,
+    &:focus {
+      color: var(--q-color-primary);
+      border-color: var(--q-color-primary-light-5);
+      background-color: var(--q-color-primary-light-9);
+    }
+
+    &:active {
+      color: var(--q-color-primary-dark-2);
+      border-color: var(--q-color-primary-dark-2);
+    }
+  }
+
+  // === States ===
+  @include when(disabled) {
+    @include disabled;
+  }
+
+  @include when(loading) {
+    cursor: wait;
+
+    .q-button__spinner {
+      animation: q-spin 1s linear infinite;
+    }
+  }
+
+  @include when(round) {
+    border-radius: $border-radius-round;
+  }
+
+  @include when(circle) {
+    border-radius: $border-radius-circle;
+    padding: 10px;
+  }
+
+  @include when(text) {
+    background-color: transparent;
+    border-color: transparent;
+
+    &:hover,
+    &:focus {
+      background-color: var(--q-border-color-extra-light);
+    }
+
+    @each $type, $color in $colors {
+      &.q-button--#{$type} {
+        color: var(--q-color-#{$type});
+
+        &:hover,
+        &:focus {
+          background-color: var(--q-color-#{$type}-light-9);
+        }
+      }
+    }
+  }
+
+  // === Inner elements ===
+  @include e(icon) {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  @include e(text) {
+    display: inline-flex;
+  }
+
+  @include e(loading-icon) {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+// === Spinner animation ===
+@keyframes q-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

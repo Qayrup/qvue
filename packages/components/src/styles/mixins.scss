@@ -1,0 +1,96 @@
+@use 'sass:map';
+@use 'variables.scss' as *;
+
+// === BEM ===
+$namespace: 'q' !default;
+
+@mixin b($block) {
+  $block-name: #{$namespace}-#{$block};
+  .#{$block-name} {
+    @content;
+  }
+}
+
+@mixin e($element) {
+  @at-root {
+    &__#{$element} {
+      @content;
+    }
+  }
+}
+
+@mixin m($modifier) {
+  @at-root {
+    &--#{$modifier} {
+      @content;
+    }
+  }
+}
+
+@mixin when($state) {
+  @at-root {
+    &.is-#{$state} {
+      @content;
+    }
+  }
+}
+
+// === Color variant generator (CSS variable driven) ===
+@mixin color-variant($type) {
+  background-color: var(--q-color-#{$type});
+  border-color: var(--q-color-#{$type});
+  color: var(--q-color-white);
+
+  &:hover,
+  &:focus {
+    background-color: var(--q-color-#{$type}-light-3);
+    border-color: var(--q-color-#{$type}-light-3);
+  }
+
+  &:active {
+    background-color: var(--q-color-#{$type}-dark-2);
+    border-color: var(--q-color-#{$type}-dark-2);
+  }
+
+  &.is-plain {
+    background-color: var(--q-color-#{$type}-light-9);
+    border-color: var(--q-color-#{$type}-light-5);
+    color: var(--q-color-#{$type});
+
+    &:hover,
+    &:focus {
+      background-color: var(--q-color-#{$type});
+      border-color: var(--q-color-#{$type});
+      color: var(--q-color-white);
+    }
+  }
+}
+
+// === Size variant generator ===
+@mixin size-variant($padding-y, $padding-x, $font-size, $border-radius) {
+  padding: $padding-y $padding-x;
+  font-size: $font-size;
+  border-radius: $border-radius;
+}
+
+// === Clearfix ===
+@mixin clearfix {
+  &::after {
+    content: '';
+    display: table;
+    clear: both;
+  }
+}
+
+// === Ellipsis ===
+@mixin ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// === Disabled ===
+@mixin disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

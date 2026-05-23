@@ -1,0 +1,16 @@
+{
+  "name": "qvue",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A native Vue 3 component library",
+  "scripts": {
+    "dev": "pnpm -C packages/playground dev",
+    "build": "pnpm -C packages/components build",
+    "typecheck": "pnpm -C packages/components typecheck",
+    "docs:dev": "pnpm -C packages/docs dev",
+    "docs:build": "pnpm -C packages/docs build"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
