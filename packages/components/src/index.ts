@@ -1,11 +1,13 @@
 import type { App } from 'vue'
 import './styles/index.scss'
 import { Button } from './components/button'
+import { Table } from './components/table'
 
-export { Button }
+export { Button, Table }
 export type { ButtonProps, ButtonEmits, ButtonType, ButtonSize, ButtonNativeType } from './components/button'
+export type { TableProps, TableEmits, TableColumn } from './components/table'
 
-export const components = [Button] as const
+export const components = [Button, Table] as const
 
 export const install = (app: App) => {
   for (const comp of components) {

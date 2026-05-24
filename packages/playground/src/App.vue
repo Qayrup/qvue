@@ -54,6 +54,26 @@
         <q-button type="primary" @click="count++">Clicked {{ count }} times</q-button>
       </div>
     </section>
+
+    <section>
+      <h2>Table - 基础</h2>
+      <q-table :data="tableData" :columns="tableColumns" />
+    </section>
+
+    <section>
+      <h2>Table - Border & Stripe</h2>
+      <q-table :data="tableData" :columns="tableColumns" stripe border />
+    </section>
+
+    <section>
+      <h2>Table - Empty</h2>
+      <q-table :data="[]" :columns="tableColumns" empty-text="没有数据" />
+    </section>
+
+    <section>
+      <h2>Table - Loading</h2>
+      <q-table :data="tableData" :columns="tableColumns" loading />
+    </section>
   </div>
 </template>
 
@@ -61,6 +81,21 @@
 import { ref } from 'vue'
 
 const count = ref(0)
+
+const tableData = [
+  { id: 1, name: '张三', age: 28, city: '北京', status: '在线' },
+  { id: 2, name: '李四', age: 35, city: '上海', status: '离线' },
+  { id: 3, name: '王五', age: 22, city: '广州', status: '在线' },
+  { id: 4, name: '赵六', age: 41, city: '深圳', status: '在线' },
+  { id: 5, name: '孙七', age: 30, city: '杭州', status: '离线' },
+]
+
+const tableColumns = [
+  { key: 'name', label: '姓名', width: 120 },
+  { key: 'age', label: '年龄', width: 80, align: 'center' as const, sortable: true },
+  { key: 'city', label: '城市', width: 120 },
+  { key: 'status', label: '状态', width: 100, align: 'center' as const },
+]
 </script>
 
 <style>

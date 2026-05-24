@@ -24,6 +24,7 @@ export default defineConfig({
       ],
       '/components/': [
         { text: 'Button 按钮', link: '/components/button' },
+        { text: 'Table 表格', link: '/components/table' },
       ],
     },
     socialLinks: [],
