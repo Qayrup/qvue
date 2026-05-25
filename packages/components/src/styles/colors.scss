@@ -74,4 +74,28 @@ $colors: (
   --q-bg-color: #{$bg-color};
   --q-bg-color-page: #{$bg-color-page};
   --q-bg-color-disabled: #{$bg-color-disabled};
+
+  // Table
+  --q-table-border-color: var(--q-border-color-lighter);
+  --q-table-header-bg: var(--q-bg-color-disabled);
+  --q-table-row-hover-bg: var(--q-color-primary-light-9);
+  --q-table-current-row-bg: var(--q-color-primary-light-8);
+  --q-table-stripe-bg: var(--q-bg-color-page);
+  --q-table-fixed-shadow-left: 4px 0 8px rgba(0, 0, 0, 0.08);
+  --q-table-fixed-shadow-right: -4px 0 8px rgba(0, 0, 0, 0.08);
+  --q-table-expand-icon-color: var(--q-text-secondary);
+  --q-table-sort-icon-color: var(--q-text-placeholder);
+  --q-table-filter-icon-color: var(--q-text-secondary);
+  --q-table-resize-handle-hover-color: var(--q-color-primary);
+  --q-table-tooltip-dark-bg: #303133;
+  --q-table-tooltip-dark-text: #fff;
+  --q-table-tooltip-light-bg: #fff;
+  --q-table-tooltip-light-text: #303133;
+  --q-table-selection-color: var(--q-color-primary);
+
+  // Z-index
+  --q-z-normal: 1;
+  --q-z-popup: 100;
+  --q-z-tooltip: 3000;
+  --q-z-loading: 1000;
 }

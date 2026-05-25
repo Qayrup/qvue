@@ -5,7 +5,25 @@ import { Table } from './components/table'
 
 export { Button, Table }
 export type { ButtonProps, ButtonEmits, ButtonType, ButtonSize, ButtonNativeType } from './components/button'
-export type { TableProps, TableEmits, TableColumn } from './components/table'
+export type {
+  TableProps,
+  TableEmits,
+  TableColumn,
+  TableInstance,
+  TableSize,
+  ColumnType,
+  ColumnAlign,
+  SortOrder,
+  FixedDirection,
+  FilterOption,
+  FilterChangePayload,
+  SortChangePayload,
+  CellEventPayload,
+  RowEventPayload,
+  HeaderRowCell,
+  FlatRow,
+  RowMeta,
+} from './components/table'
 
 export const components = [Button, Table] as const
 

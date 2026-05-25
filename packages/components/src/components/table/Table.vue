@@ -1,74 +1,116 @@
 <template>
-  <div class="q-table-wrapper" :style="{ maxHeight: formatHeight }">
+  <div
+    ref="wrapperRef"
+    class="q-table-wrapper"
+    :class="{
+      'is-resizing': resizeState.isResizing.value,
+      'q-table-wrapper--scrollbar-always': scrollbarAlwaysOn,
+    }"
+    :style="wrapperStyle"
+  >
     <div v-if="loading" class="q-table__loading">
       <div class="q-table__loading-spinner" />
     </div>
 
     <table
-      :class="[
-        'q-table',
-        { 'q-table--stripe': stripe, 'q-table--border': border },
-      ]"
+      :class="tableClasses"
+      :style="{ tableLayout: tableLayout }"
     >
-      <thead class="q-table__header">
-        <tr>
-          <th
-            v-for="col in columns"
-            :key="col.key"
-            :class="headerCellClasses(col)"
-            :style="cellWidth(col)"
-          >
-            <div class="q-table__header-cell">
-              <span>{{ col.label }}</span>
-              <span v-if="col.sortable" class="q-table__sort" @click="toggleSort(col)">
-                <span
-                  class="q-table__sort-asc"
-                  :class="{ 'is-active': sortColumn === col.key && sortOrder === 'asc' }"
-                >&#9650;</span>
-                <span
-                  class="q-table__sort-desc"
-                  :class="{ 'is-active': sortColumn === col.key && sortOrder === 'desc' }"
-                >&#9660;</span>
-              </span>
-            </div>
-          </th>
-        </tr>
-      </thead>
+      <TableHeader
+        :header-rows="headerRows"
+        :show-header="showHeader"
+        :sort-column-key="sortState.sortColumnKey.value"
+        :sort-order="sortState.sortOrder.value"
+        :column-widths="resizeState.columnWidths"
+        :fixed-offsets="fixedOffsets"
+        :is-resizing="resizeState.isResizing.value"
+        :resizing-column-key="resizeState.resizingColumnKey.value"
+        :selection-column="selectionColumn"
+        :is-all-selected="selectionState.isAllSelected.value"
+        :is-indeterminate="selectionState.isIndeterminate.value"
+        :header-row-class-name="headerRowClassName"
+        :header-row-style="headerRowStyle"
+        :header-cell-class-name="headerCellClassName"
+        :header-cell-style="headerCellStyle"
+        :is-filtered-fn="filterState.isFilterActive"
+        :get-filter-values-fn="filterState.getColumnFilterValues"
+        @sort-click="onSortClick"
+        @header-click="(col, ev) => emit('header-click', { column: col, event: ev })"
+        @header-contextmenu="(col, ev) => emit('header-contextmenu', { column: col, event: ev })"
+        @resize-start="onResizeStart"
+        @filter-change="onFilterChange"
+        @toggle-all-selection="selectionState.toggleAllSelection"
+      />
 
-      <tbody>
-        <tr v-if="sortedData.length === 0">
-          <td :colspan="columns.length" class="q-table__empty">
-            {{ emptyText }}
-          </td>
-        </tr>
-        <tr
-          v-for="(row, rowIndex) in sortedData"
-          :key="row[rowKey] ?? rowIndex"
-        >
-          <td
-            v-for="col in columns"
-            :key="col.key"
-            :class="cellClasses(col)"
-            :style="cellWidth(col)"
-          >
-            <slot
-              :name="col.key"
-              :row="row"
-              :column="col"
-              :index="rowIndex"
-            >
-              {{ renderCell(row, col, rowIndex) }}
-            </slot>
-          </td>
-        </tr>
-      </tbody>
+      <TableBody
+        :display-data="tableData.displayData.value"
+        :visible-columns="tableData.flatColumns.value"
+        :selection-column="selectionColumn"
+        :has-expand-column="hasExpandColumn"
+        :index-column="indexColumn"
+        :show-summary="showSummary"
+        :sum-text="sumText"
+        :empty-text="emptyText"
+        :row-key="rowKey"
+        :size="size"
+        :tooltip-effect="tooltipEffect"
+        :highlight-current-row="highlightCurrentRow"
+        :current-row-key="highlightState.currentRowKey.value"
+        :column-widths="resizeState.columnWidths"
+        :fixed-offsets="fixedOffsets"
+        :is-row-selected="selectionState.isRowSelected"
+        :is-row-selectable="selectionState.isRowSelectable"
+        :is-row-expanded="expandState.isExpanded"
+        :is-current-row="highlightState.isCurrentRow"
+        :get-span="spanState.getSpan"
+        :is-cell-skipped="spanState.isSkipped"
+        :summary-method="summaryMethod"
+        :row-class-name="rowClassName"
+        :row-style="rowStyle"
+        :cell-class-name="cellClassName"
+        :cell-style="cellStyle"
+        @cell-mouse-enter="(p) => emit('cell-mouse-enter', p)"
+        @cell-mouse-leave="(p) => emit('cell-mouse-leave', p)"
+        @cell-click="(p) => emit('cell-click', p)"
+        @cell-dblclick="(p) => emit('cell-dblclick', p)"
+        @cell-contextmenu="(p) => emit('cell-contextmenu', p)"
+        @row-click="(p) => emit('row-click', p)"
+        @row-dblclick="(p) => emit('row-dblclick', p)"
+        @row-contextmenu="(p) => emit('row-contextmenu', p)"
+        @toggle-row-selection="onToggleRowSelection"
+        @toggle-row-expansion="onToggleRowExpansion"
+        @set-current-row="onSetCurrentRow"
+      >
+        <template v-for="col in leafColumns" :key="col.key" #[col.key]="slotProps">
+          <slot :name="col.key" v-bind="slotProps" />
+        </template>
+        <template #append>
+          <slot name="append" />
+        </template>
+        <template #empty>
+          <slot name="empty" />
+        </template>
+      </TableBody>
     </table>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
-import type { TableProps, TableEmits, TableColumn, ColumnAlign } from './index'
+import { ref, computed } from 'vue'
+import type { TableProps, TableEmits, TableColumn, TableInstance } from './index'
+import TableHeader from './TableHeader.vue'
+import TableBody from './TableBody.vue'
+import { useSort } from './composables/useSort'
+import { useFilter } from './composables/useFilter'
+import { useExpand } from './composables/useExpand'
+import { useTableData } from './composables/useTableData'
+import { useResize } from './composables/useResize'
+import { useFixed } from './composables/useFixed'
+import { useSelection } from './composables/useSelection'
+import { useSpan } from './composables/useSpan'
+import { useHighlight } from './composables/useHighlight'
+import { useMultiHeader } from './composables/useMultiHeader'
+import { useLayout } from './composables/useLayout'
 
 defineOptions({ name: 'QTable' })
 
@@ -78,77 +120,145 @@ const props = withDefaults(defineProps<TableProps>(), {
   loading: false,
   emptyText: '暂无数据',
   rowKey: 'id',
+  fit: true,
+  showHeader: true,
+  size: 'default',
+  tableLayout: 'fixed',
+  tooltipEffect: 'dark',
+  highlightCurrentRow: false,
+  reserveSelection: false,
+  scrollbarAlwaysOn: false,
+  showSummary: false,
+  sumText: '合计',
 })
 
 const emit = defineEmits<TableEmits>()
 
-const sortColumn = ref<string | null>(null)
-const sortOrder = ref<'asc' | 'desc' | null>(null)
+const wrapperRef = ref<HTMLElement | null>(null)
 
-const formatHeight = computed(() => {
-  const h = props.maxHeight
-  if (h === undefined) return undefined
-  return typeof h === 'number' ? `${h}px` : h
-})
+// --- Composables ---
+const sortState = useSort(props, (e, p) => (emit as any)(e, p))
+const filterState = useFilter(props, (e, p) => (emit as any)(e, p))
+const expandState = useExpand(props, (e, p) => (emit as any)(e, p))
 
-const sortedData = computed(() => {
-  if (!sortColumn.value || !sortOrder.value) return props.data
+const sortStateRef = computed(() => ({
+  sortColumnKey: sortState.sortColumnKey.value,
+  sortOrder: sortState.sortOrder.value,
+}))
 
-  return [...props.data].sort((a, b) => {
-    const va = a[sortColumn.value!]
-    const vb = b[sortColumn.value!]
-    const factor = sortOrder.value === 'asc' ? 1 : -1
+const filterStateRef = computed(() => ({
+  filterValues: filterState.filterValues.value,
+}))
 
-    if (typeof va === 'number' && typeof vb === 'number') {
-      return (va - vb) * factor
+const tableData = useTableData(
+  props,
+  sortStateRef,
+  filterStateRef,
+  expandState.expandedRowKeys,
+)
+
+const resizeState = useResize(props, (e, p) => (emit as any)(e, p))
+const selectionState = useSelection(props, (e, p) => (emit as any)(e, p), tableData.displayData)
+const spanState = useSpan(props, tableData.displayData, tableData.flatColumns)
+const highlightState = useHighlight(props, (e, p) => (emit as any)(e, p))
+const multiHeader = useMultiHeader(computed(() => props.columns))
+const layout = useLayout(wrapperRef)
+
+const fixedState = useFixed(tableData.flatColumns, resizeState.columnWidths)
+const fixedOffsets = fixedState.fixedOffsets
+
+// --- Column helpers ---
+const leafColumns = computed<TableColumn[]>(() => {
+  const out: TableColumn[] = []
+  function walk(cols: TableColumn[]) {
+    for (const col of cols) {
+      if (col.children && col.children.length > 0) walk(col.children)
+      else out.push(col)
     }
-    return String(va).localeCompare(String(vb)) * factor
-  })
+  }
+  walk(props.columns)
+  return out
 })
 
-function toggleSort(col: TableColumn) {
-  if (sortColumn.value !== col.key) {
-    sortColumn.value = col.key
-    sortOrder.value = 'asc'
-  } else if (sortOrder.value === 'asc') {
-    sortOrder.value = 'desc'
-  } else {
-    sortColumn.value = null
-    sortOrder.value = null
-  }
-  emit('sort-change', { column: col, order: sortOrder.value })
-}
+const selectionColumn = computed(() =>
+  props.columns.find(c => c.type === 'selection')
+)
 
-function renderCell(row: Record<string, any>, col: TableColumn, index: number) {
-  const value = row[col.key]
-  if (col.formatter) {
-    return col.formatter(row, col, value, index)
-  }
-  return value ?? ''
-}
+const hasExpandColumn = computed(() =>
+  props.columns.some(c => c.type === 'expand')
+)
 
-function cellWidth(col: TableColumn) {
+const indexColumn = computed(() =>
+  props.columns.find(c => c.type === 'index')
+)
+
+const headerRows = multiHeader.headerRows
+
+// --- Styles ---
+const wrapperStyle = computed(() => {
   const style: Record<string, string> = {}
-  if (col.width) {
-    style.width = typeof col.width === 'number' ? `${col.width}px` : col.width
-  }
-  if (col.minWidth) {
-    style.minWidth = typeof col.minWidth === 'number' ? `${col.minWidth}px` : col.minWidth
+  if (props.height !== undefined) {
+    style.height = typeof props.height === 'number' ? `${props.height}px` : props.height
+  } else if (props.maxHeight !== undefined) {
+    style.maxHeight = typeof props.maxHeight === 'number' ? `${props.maxHeight}px` : props.maxHeight
   }
   return style
+})
+
+const tableClasses = computed(() => [
+  'q-table',
+  `q-table--${props.size}`,
+  {
+    'q-table--stripe': props.stripe,
+    'q-table--border': props.border,
+    'q-table--fit': props.fit,
+  },
+])
+
+// --- Event handlers ---
+function onSortClick(col: TableColumn) {
+  if (col.sortable === 'custom') {
+    emit('sort-change', { column: col, prop: col.columnKey ?? col.key, order: sortState.sortOrder.value })
+    return
+  }
+  sortState.toggleSort(col)
 }
 
-function headerCellClasses(col: TableColumn) {
-  return [
-    'q-table__header-cell-wrapper',
-    col.align ? `is-${col.align}` : '',
-    col.sortable ? 'is-sortable' : '',
-  ]
+function onResizeStart(event: MouseEvent, col: TableColumn) {
+  resizeState.handleResizeStart(event, col)
 }
 
-function cellClasses(col: TableColumn) {
-  return ['q-table__cell', col.align ? `is-${col.align}` : '']
+function onFilterChange(col: TableColumn, values: any[]) {
+  filterState.setColumnFilterValues(col, values)
 }
+
+function onToggleRowSelection(row: any) {
+  selectionState.toggleRowSelection(row)
+}
+
+function onToggleRowExpansion(row: any) {
+  expandState.toggleRowExpansion(row)
+}
+
+function onSetCurrentRow(row: any) {
+  highlightState.setCurrentRow(row)
+}
+
+// --- Expose ---
+defineExpose<TableInstance>({
+  clearSelection: selectionState.clearSelection,
+  toggleRowSelection: selectionState.toggleRowSelection,
+  toggleAllSelection: selectionState.toggleAllSelection,
+  toggleRowExpansion: expandState.toggleRowExpansion,
+  setCurrentRow: highlightState.setCurrentRow,
+  clearSort: sortState.clearSort,
+  clearFilter: filterState.clearFilter,
+  doLayout: layout.doLayout,
+  sort: sortState.sort,
+  scrollTo: layout.scrollTo,
+  setScrollTop: layout.setScrollTop,
+  setScrollLeft: layout.setScrollLeft,
+})
 </script>
 
 <style lang="scss">

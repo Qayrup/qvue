@@ -1,0 +1,41 @@
+// Table overflow tooltip
+@use '../../styles/variables.scss' as *;
+
+.q-table-tooltip__trigger {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+
+.q-table-tooltip__content {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.q-table-tooltip__popper {
+  position: fixed;
+  z-index: var(--q-z-tooltip, 3000);
+  max-width: 360px;
+  padding: 6px 12px;
+  border-radius: $border-radius-base;
+  font-size: $font-size-small;
+  line-height: 1.5;
+  word-break: break-all;
+  pointer-events: none;
+  box-shadow: $shadow-light;
+
+  &.is-dark {
+    background: var(--q-table-tooltip-dark-bg);
+    color: var(--q-table-tooltip-dark-text);
+  }
+
+  &.is-light {
+    background: var(--q-table-tooltip-light-bg);
+    color: var(--q-table-tooltip-light-text);
+    border: 1px solid var(--q-border-color-light);
+  }
+}
