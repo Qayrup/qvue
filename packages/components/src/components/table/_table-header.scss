@@ -32,6 +32,10 @@
   font-size: 10px;
   color: var(--q-table-sort-icon-color);
   flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
 
   .is-active {
     color: var(--q-color-primary);
@@ -43,8 +47,10 @@
   cursor: pointer;
   transition: color $transition-duration-fast;
 
-  &:hover {
-    color: var(--q-color-primary);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--q-color-primary);
+    }
   }
 }
 
@@ -52,13 +58,22 @@
 .q-table__filter-trigger {
   display: inline-flex;
   align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
   cursor: pointer;
   color: var(--q-table-filter-icon-color);
   flex-shrink: 0;
   opacity: 0.6;
   transition: opacity $transition-duration-fast, color $transition-duration-fast;
 
-  &:hover,
+  @media (hover: hover) {
+    &:hover {
+      opacity: 1;
+      color: var(--q-color-primary);
+    }
+  }
+
   &.is-active {
     opacity: 1;
     color: var(--q-color-primary);
@@ -95,8 +110,10 @@
   font-size: $font-size-small;
   color: var(--q-text-regular);
 
-  &:hover {
-    background: var(--q-bg-color-disabled);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--q-bg-color-disabled);
+    }
   }
 }
 
@@ -121,8 +138,10 @@
     transition: background $transition-duration-fast;
   }
 
-  &:hover::after {
-    background: var(--q-table-resize-handle-hover-color);
+  @media (hover: hover) {
+    &:hover::after {
+      background: var(--q-table-resize-handle-hover-color);
+    }
   }
 
   &.is-resizing::after {

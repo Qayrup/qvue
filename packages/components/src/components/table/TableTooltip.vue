@@ -21,7 +21,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, onUnmounted } from 'vue'
 import type { TooltipOptions } from './index'
 
 defineOptions({ name: 'QTableTooltip' })
@@ -41,6 +41,14 @@ const popperStyle = ref<Record<string, string>>({})
 const cellRef = ref<HTMLElement | null>(null)
 const popperRef = ref<HTMLElement | null>(null)
 
+let showTimer: ReturnType<typeof setTimeout> | null = null
+let hideTimer: ReturnType<typeof setTimeout> | null = null
+
+onUnmounted(() => {
+  if (showTimer) clearTimeout(showTimer)
+  if (hideTimer) clearTimeout(hideTimer)
+})
+
 function isOverflowing(): boolean {
   const el = cellRef.value
   if (!el) return false
@@ -51,17 +59,31 @@ function isOverflowing(): boolean {
   return el.scrollWidth > el.clientWidth
 }
 
-async function onMouseEnter() {
+function onMouseEnter() {
   if (props.disabled) return
-  await nextTick()
-  if (!isOverflowing()) return
-  visible.value = true
-  await nextTick()
-  position()
+  if (hideTimer) { clearTimeout(hideTimer); hideTimer = null }
+  const delay = props.options?.showAfter ?? 200
+  showTimer = setTimeout(async () => {
+    showTimer = null
+    await nextTick()
+    if (!isOverflowing()) return
+    visible.value = true
+    await nextTick()
+    position()
+  }, delay)
 }
 
 function onMouseLeave() {
-  visible.value = false
+  if (showTimer) { clearTimeout(showTimer); showTimer = null }
+  const delay = props.options?.hideAfter ?? 0
+  if (delay > 0) {
+    hideTimer = setTimeout(() => {
+      hideTimer = null
+      visible.value = false
+    }, delay)
+  } else {
+    visible.value = false
+  }
 }
 
 function position() {

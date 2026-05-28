@@ -164,10 +164,16 @@ const headerSlotNames = computed(() =>
   Object.keys(slots).filter(name => name.startsWith('header-'))
 )
 
+// Centralized composable emit bridge
+type ComposableEmit = (event: string, payload: unknown) => void
+const composableEmit: ComposableEmit = (event, payload) => {
+  ;(emit as (event: string, ...args: unknown[]) => void)(event, payload)
+}
+
 // --- Composables ---
-const sortState = useSort(props, (e, p) => (emit as any)(e, p))
-const filterState = useFilter(props, (e, p) => (emit as any)(e, p))
-const expandState = useExpand(props, (e, p) => (emit as any)(e, p))
+const sortState = useSort(props, composableEmit)
+const filterState = useFilter(props, composableEmit)
+const expandState = useExpand(props, composableEmit)
 
 const sortStateRef = computed(() => ({
   sortColumnKey: sortState.sortColumnKey.value,
@@ -187,10 +193,10 @@ const tableData = useTableData(
   expandState.preservedRowKeys,
 )
 
-const resizeState = useResize(props, (e, p) => (emit as any)(e, p))
-const selectionState = useSelection(props, (e, p) => (emit as any)(e, p), tableData.displayData)
+const resizeState = useResize(props, composableEmit)
+const selectionState = useSelection(props, composableEmit, tableData.displayData)
 const spanState = useSpan(props, tableData.displayData, tableData.flatColumns)
-const highlightState = useHighlight(props, (e, p) => (emit as any)(e, p))
+const highlightState = useHighlight(props, composableEmit)
 const multiHeader = useMultiHeader(computed(() => props.columns))
 const layout = useLayout(wrapperRef)
 

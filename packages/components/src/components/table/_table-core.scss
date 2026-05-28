@@ -90,12 +90,14 @@
   }
 
   // === Hover ===
-  tbody tr:hover td {
-    background: var(--q-table-row-hover-bg);
-  }
+  @media (hover: hover) {
+    tbody tr:hover td {
+      background: var(--q-table-row-hover-bg);
+    }
 
-  &--stripe tbody tr:nth-child(even):hover td {
-    background: var(--q-color-primary-light-8);
+    &--stripe tbody tr:nth-child(even):hover td {
+      background: var(--q-color-primary-light-8);
+    }
   }
 }
 
@@ -116,11 +118,22 @@
   border: 3px solid var(--q-border-color-light);
   border-top-color: var(--q-color-primary);
   border-radius: 50%;
-  animation: q-table-spin 0.8s linear infinite;
+  will-change: transform;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: q-table-spin 0.8s linear infinite;
+  }
 }
 
 @keyframes q-table-spin {
   to { transform: rotate(360deg); }
+}
+
+// === Loading spin in expand ===
+.q-table__loading-spin {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: q-table-spin 0.8s linear infinite;
+  }
 }
 
 // === Empty state ===

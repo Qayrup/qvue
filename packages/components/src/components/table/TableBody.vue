@@ -27,6 +27,7 @@
               type="checkbox"
               :checked="isSelected(row)"
               :disabled="!isSelectable(row, rowIndex)"
+              :aria-label="`Select row ${rowIndex + 1}`"
               @change="onToggleSelection(row)"
             />
             <span class="q-table__checkbox-indicator" />
@@ -49,16 +50,19 @@
             </svg>
           </span>
           <!-- Expand icon for expandable nodes -->
-          <span
+          <button
             v-else-if="showExpandIcon(row, rowIndex)"
+            type="button"
             class="q-table__expand-icon"
             :class="{ 'is-expanded': row._meta?._expanded }"
+            :aria-expanded="row._meta?._expanded ? 'true' : 'false'"
+            :aria-label="row._meta?._expanded ? 'Collapse row' : 'Expand row'"
             @click.stop="onToggleExpand(row)"
           >
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
               <path d="M8 5l8 7-8 7V5z"/>
             </svg>
-          </span>
+          </button>
           <span v-else class="q-table__expand-placeholder" />
         </td>
 

@@ -1,4 +1,4 @@
-import { ref, watch, computed, type Ref } from 'vue'
+import { computed, type Ref } from 'vue'
 import type { TableColumn, TableProps, FlatRow, RowMeta } from '../index'
 import type { SortState } from './useSort'
 import type { FilterState } from './useFilter'

@@ -17,6 +17,7 @@
             type="checkbox"
             :checked="isAllSelected"
             :indeterminate="isIndeterminate"
+            aria-label="Select all rows"
             @change="$emit('toggle-all-selection')"
           />
           <span class="q-table__checkbox-indicator" />
@@ -48,7 +49,14 @@
           </span>
 
           <!-- Sort icons -->
-          <span v-if="showSort(cell)" class="q-table__sort" @click.stop="onSortClick(cell.column)">
+          <button
+            v-if="showSort(cell)"
+            type="button"
+            class="q-table__sort"
+            :aria-label="`Sort by ${cell.column.label}`"
+            :aria-sort="sortAriaState(cell)"
+            @click.stop="onSortClick(cell.column)"
+          >
             <span
               class="q-table__sort-asc"
               :class="{ 'is-active': isSortActive(cell, 'asc') }"
@@ -57,22 +65,24 @@
               class="q-table__sort-desc"
               :class="{ 'is-active': isSortActive(cell, 'desc') }"
             >&#9660;</span>
-          </span>
+          </button>
 
           <!-- Filter trigger and dropdown -->
           <span
             v-if="cell.column.filters && cell.column.filters.length > 0"
             class="q-table__filter-wrapper"
           >
-            <span
+            <button
+              type="button"
               class="q-table__filter-trigger"
               :class="{ 'is-active': isFiltered(cell.column) }"
+              :aria-label="`Filter ${cell.column.label}`"
               @click.stop="toggleFilterDropdown(cell.column)"
             >
               <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
                 <path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/>
               </svg>
-            </span>
+            </button>
             <div
               v-if="activeFilterKey === (cell.column.columnKey ?? cell.column.key)"
               class="q-table__filter-dropdown"
@@ -197,6 +207,12 @@ function onHeaderContextmenu(col: TableColumn, event: MouseEvent) {
 
 function onResizeStart(event: MouseEvent, col: TableColumn) {
   emit('resize-start', event, col)
+}
+
+function sortAriaState(cell: HeaderRowCell): 'ascending' | 'descending' | 'none' | undefined {
+  if (!isSortActive(cell, 'asc') && !isSortActive(cell, 'desc')) return 'none'
+  if (isSortActive(cell, 'asc')) return 'ascending'
+  if (isSortActive(cell, 'desc')) return 'descending'
 }
 
 function isFiltered(col: TableColumn): boolean {

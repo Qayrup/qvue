@@ -1,4 +1,4 @@
-import { ref, reactive, onMounted, onUnmounted, type Ref } from 'vue'
+import { ref, reactive, onUnmounted, type Ref } from 'vue'
 import type { TableColumn, TableProps } from '../index'
 
 export interface ResizeState {
