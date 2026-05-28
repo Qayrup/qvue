@@ -20,7 +20,7 @@
         <td
           v-if="selectionColumn"
           class="q-table__cell q-table__cell--selection"
-          :style="selectionCellStyle(row)"
+          :style="treeIndentStyle(row)"
         >
           <label class="q-table__checkbox-wrapper">
             <input
@@ -37,10 +37,20 @@
         <td
           v-if="hasExpandColumn"
           class="q-table__cell q-table__cell--expand"
-          :style="expandCellStyle(row)"
+          :style="treeIndentStyle(row)"
         >
+          <!-- Loading spinner for lazy nodes -->
           <span
-            v-if="row._meta?._hasChildren"
+            v-if="isLoadingRow(row)"
+            class="q-table__expand-loading"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="q-table__loading-spin">
+              <path d="M12 4V2A10 10 0 0 0 2 12h2a8 8 0 0 1 8-8z"/>
+            </svg>
+          </span>
+          <!-- Expand icon for expandable nodes -->
+          <span
+            v-else-if="showExpandIcon(row, rowIndex)"
             class="q-table__expand-icon"
             :class="{ 'is-expanded': row._meta?._expanded }"
             @click.stop="onToggleExpand(row)"
@@ -78,8 +88,9 @@
           <template v-if="!cellSkipped(rowIndex, colIndex)">
             <QTableTooltip
               v-if="col.showOverflowTooltip"
-              :effect="tooltipEffect"
-              :content="String(getCellValue(row, col))"
+              :effect="getTooltipEffect(col)"
+              :content="tooltipContent(row, col, rowIndex)"
+              :options="getTooltipOptions(col)"
             >
               <slot
                 :name="col.key"
@@ -103,18 +114,18 @@
         </td>
       </tr>
 
-      <!-- Summary row -->
-      <tr v-if="showSummary && rowIndex === displayData.length - 1" class="q-table__summary-row">
-        <td
-          v-for="(col, ci) in visibleColumns"
-          :key="col.columnKey ?? col.key"
-          :colspan="summaryColspan(col)"
-          class="q-table__cell q-table__summary-cell"
-        >
-          {{ summaryValues[ci] }}
-        </td>
-      </tr>
     </template>
+
+    <!-- Summary row -->
+    <tr v-if="showSummary && displayData.length > 0" class="q-table__summary-row">
+      <td
+        v-for="(col, ci) in visibleColumns"
+        :key="col.columnKey ?? col.key"
+        class="q-table__cell q-table__summary-cell"
+      >
+        {{ summaryValues[ci] }}
+      </td>
+    </tr>
 
     <!-- Append slot -->
     <tr v-if="$slots.append">
@@ -127,7 +138,7 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
-import type { TableColumn, FlatRow, SortOrder } from './index'
+import type { TableColumn, FlatRow } from './index'
 import type { FixedOffset } from './composables/useFixed'
 import QTableTooltip from './TableTooltip.vue'
 
@@ -144,7 +155,9 @@ const props = withDefaults(defineProps<{
   emptyText?: string
   rowKey?: string
   size?: string
+  indent?: number
   tooltipEffect?: 'dark' | 'light'
+  tooltipOptions?: import('./index').TooltipOptions
   highlightCurrentRow?: boolean
   currentRowKey?: string | number | null
   columnWidths?: Record<string, number>
@@ -152,7 +165,9 @@ const props = withDefaults(defineProps<{
   isRowSelected?: (row: any) => boolean
   isRowSelectable?: (row: any, index: number) => boolean
   isRowExpanded?: (row: any) => boolean
+  isRowLoading?: (row: any) => boolean
   isCurrentRow?: (row: any) => boolean
+  rowExpandable?: (row: any, index: number) => boolean
   getSpan?: (rowIndex: number, colIndex: number) => [number, number] | null
   isCellSkipped?: (rowIndex: number, colIndex: number) => boolean
   summaryMethod?: (params: { columns: TableColumn[]; data: any[] }) => (string | any)[]
@@ -195,17 +210,16 @@ const summaryValues = computed(() => {
   // Default summary: sum for numbers, empty for others
   return props.visibleColumns.map((col, ci) => {
     if (ci === 0 && props.sumText) return props.sumText
-    const vals = props.displayData.map(row => row[col.key])
-    if (vals.every(v => v == null || typeof v === 'number')) {
-      return vals.reduce((sum: number, v: any) => sum + (Number(v) || 0), 0)
+    let sum = 0
+    for (const row of props.displayData) {
+      const v = row[col.key]
+      if (v == null) continue
+      if (typeof v !== 'number') return ''
+      sum += v
     }
-    return ''
+    return sum
   })
 })
-
-function getCellValue(row: Record<string, any>, col: TableColumn): any {
-  return row[col.key]
-}
 
 function renderCell(row: Record<string, any>, col: TableColumn, index: number): string {
   const value = row[col.key]
@@ -214,6 +228,50 @@ function renderCell(row: Record<string, any>, col: TableColumn, index: number): 
     return typeof result === 'string' ? result : ''
   }
   return value ?? ''
+}
+
+function tooltipContent(row: Record<string, any>, col: TableColumn, index: number): string {
+  const sot = col.showOverflowTooltip
+  if (typeof sot === 'object' && sot.content !== undefined) {
+    return sot.content
+  }
+  if (col.tooltipFormatter) {
+    return col.tooltipFormatter(row, col, row[col.key], index)
+  }
+  return String(row[col.key] ?? '')
+}
+
+function getTooltipEffect(col: TableColumn): 'dark' | 'light' {
+  const sot = col.showOverflowTooltip
+  if (typeof sot === 'object' && sot.effect) return sot.effect
+  return props.tooltipEffect ?? 'dark'
+}
+
+function getTooltipOptions(col: TableColumn): import('./index').TooltipOptions | undefined {
+  const sot = col.showOverflowTooltip
+  const base = props.tooltipOptions ? { ...props.tooltipOptions } : {}
+  if (typeof sot === 'object') {
+    return {
+      placement: sot.placement ?? base.placement,
+      offset: sot.offset ?? base.offset,
+      popperClass: sot.popperClass ?? base.popperClass,
+      disabled: sot.disabled ?? base.disabled,
+    }
+  }
+  return base
+}
+
+function showExpandIcon(row: any, rowIndex: number): boolean {
+  const meta = row._meta
+  if (!meta?._hasChildren) return false
+  if (props.rowExpandable) {
+    return props.rowExpandable(row, rowIndex)
+  }
+  return true
+}
+
+function isLoadingRow(row: any): boolean {
+  return props.isRowLoading?.(row) ?? false
 }
 
 function renderIndex(rowIndex: number): number | string {
@@ -245,17 +303,13 @@ function getColSpan(rowIndex: number, colIndex: number): number | undefined {
   return span?.[1] ?? undefined
 }
 
-function summaryColspan(col: TableColumn): number | undefined {
-  // If this is the first column and sumText is set, it may span across label area
-  return undefined
-}
-
 // --- Classes and styles ---
 
 function rowClasses(row: any, rowIndex: number): any[] {
   const classes: any[] = ['q-table__row']
   if (props.isCurrentRow?.(row)) classes.push('is-current')
   if (row._meta?._expanded) classes.push('is-expanded')
+  if (row._meta?._preserved) classes.push('is-preserved-collapsed')
   const custom = props.rowClassName
   if (typeof custom === 'function') classes.push(custom({ row, rowIndex }))
   else if (custom) classes.push(custom)
@@ -312,7 +366,8 @@ function cellStyles(row: any, col: TableColumn, rowIndex: number, colIndex: numb
   const isFirstCol = colIndex === 0 && !props.selectionColumn && !props.hasExpandColumn && !props.indexColumn
   const meta = row._meta
   if (isFirstCol && meta && meta._level > 0) {
-    styles.paddingLeft = `${meta._level * 24 + 12}px`
+    const indent = props.indent ?? 24
+    styles.paddingLeft = `${meta._level * indent + 12}px`
   }
 
   const custom = props.cellStyle
@@ -325,20 +380,12 @@ function cellStyles(row: any, col: TableColumn, rowIndex: number, colIndex: numb
   return styles
 }
 
-function selectionCellStyle(row: any): Record<string, any> {
+function treeIndentStyle(row: any): Record<string, any> {
   const styles: Record<string, any> = {}
   const meta = row._meta
   if (meta && meta._level > 0) {
-    styles.paddingLeft = `${meta._level * 24 + 12}px`
-  }
-  return styles
-}
-
-function expandCellStyle(row: any): Record<string, any> {
-  const styles: Record<string, any> = {}
-  const meta = row._meta
-  if (meta && meta._level > 0) {
-    styles.paddingLeft = `${meta._level * 24 + 12}px`
+    const indent = props.indent ?? 24
+    styles.paddingLeft = `${meta._level * indent + 12}px`
   }
   return styles
 }

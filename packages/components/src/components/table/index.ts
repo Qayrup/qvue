@@ -14,6 +14,17 @@ export interface FilterOption {
   value: any
 }
 
+// === Tooltip options ===
+export interface TooltipOptions {
+  placement?: string
+  offset?: number
+  popperClass?: string
+  popperStyle?: Record<string, string>
+  showAfter?: number
+  hideAfter?: number
+  disabled?: boolean
+}
+
 // === Header row (computed from multi-level columns) ===
 export interface HeaderRowCell {
   column: TableColumn
@@ -59,7 +70,14 @@ export interface TableColumn {
 
   // Display
   resizable?: boolean
-  showOverflowTooltip?: boolean
+  showOverflowTooltip?: boolean | {
+    effect?: 'dark' | 'light'
+    placement?: string
+    offset?: number
+    popperClass?: string
+    disabled?: boolean
+    content?: string
+  }
   className?: string
   labelClassName?: string
 
@@ -67,8 +85,15 @@ export interface TableColumn {
   formatter?: (row: any, column: TableColumn, cellValue: any, index: number) => string | VNode
   renderHeader?: (data: { column: TableColumn; $index: number }) => VNode | string
 
+  // Tooltip
+  tooltipFormatter?: (row: any, column: TableColumn, cellValue: any, index: number) => string
+
   // Selection (column-level)
   selectable?: (row: any, index: number) => boolean
+
+  // Filter UI
+  filterPlacement?: 'top' | 'bottom'
+  filterClassName?: string
 
   // Multi-level header
   children?: TableColumn[]
@@ -87,11 +112,14 @@ export interface TableProps {
   fit?: boolean
   showHeader?: boolean
   tableLayout?: 'fixed' | 'auto'
+  flexible?: boolean
 
   // Dimensions
   height?: string | number
   maxHeight?: string | number
   scrollbarAlwaysOn?: boolean
+  nativeScrollbar?: boolean
+  scrollbarTabindex?: string | number
 
   // State
   loading?: boolean
@@ -109,6 +137,7 @@ export interface TableProps {
 
   // Tooltip
   tooltipEffect?: 'dark' | 'light'
+  tooltipOptions?: TooltipOptions
 
   // Summary
   showSummary?: boolean
@@ -124,9 +153,12 @@ export interface TableProps {
   }) => [number, number] | void
 
   // Tree
-  treeProps?: { children?: string; hasChildren?: string }
+  treeProps?: { children?: string; hasChildren?: string; lazy?: boolean; load?: (row: any, resolve: (children: any[]) => void) => void }
+  indent?: number
   defaultExpandAll?: boolean
   expandRowKeys?: (string | number)[]
+  rowExpandable?: (row: any, index: number) => boolean
+  preserveExpandedContent?: boolean
 
   // Selection
   reserveSelection?: boolean
@@ -149,6 +181,7 @@ export interface RowMeta {
   _parentKey: string | number | null
   _hasChildren: boolean
   _expanded: boolean
+  _preserved?: boolean
 }
 
 export interface FlatRow extends Record<string, any> {
@@ -199,6 +232,7 @@ export interface TableEmits {
   (e: 'filter-change', payload: FilterChangePayload): void
   (e: 'current-change', payload: { currentRow: any; oldCurrentRow: any }): void
   (e: 'expand-change', payload: { row: any; expanded: boolean }): void
+  (e: 'scroll', payload: { scrollTop: number; scrollLeft: number }): void
 }
 
 // === Instance Methods ===
@@ -215,6 +249,8 @@ export interface TableInstance {
   scrollTo: (options: { top?: number; left?: number }) => void
   setScrollTop: (top: number) => void
   setScrollLeft: (left: number) => void
+  getSelectionRows: () => any[]
+  updateKeyChildren: (key: string | number, data: any[]) => void
 }
 
 export { Table }

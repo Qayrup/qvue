@@ -79,6 +79,11 @@
   border-radius: $border-radius-base;
   box-shadow: $shadow-light;
   padding: 4px 0;
+
+  &.is-placement-top {
+    top: auto;
+    bottom: 100%;
+  }
 }
 
 .q-table__filter-option {

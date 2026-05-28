@@ -6,12 +6,12 @@ export function useSpan(
   displayData: ComputedRef<FlatRow[]>,
   columns: ComputedRef<TableColumn[]>,
 ) {
-  // Pre-compute span grid: key = "rowIndex,colIndex" -> [rowspan, colspan]
-  const spanGrid = computed<Map<string, [number, number]>>(() => {
+  // Pre-compute span grid + skipped set: key = "rowIndex,colIndex"
+  const spanResult = computed(() => {
     const grid = new Map<string, [number, number]>()
     const skipped = new Set<string>()
 
-    if (!props.spanMethod) return grid
+    if (!props.spanMethod) return { grid, skipped }
 
     const cols = columns.value
     const data = displayData.value
@@ -31,7 +31,6 @@ export function useSpan(
         if (result) {
           const [rspan, cspan] = result
           grid.set(cellKey, [rspan, cspan])
-          // Mark consumed cells as skipped
           for (let r = ri; r < ri + rspan; r++) {
             for (let c = ci; c < ci + cspan; c++) {
               if (r !== ri || c !== ci) {
@@ -43,30 +42,17 @@ export function useSpan(
       }
     }
 
-    return grid
+    return { grid, skipped }
   })
 
   function getSpan(rowIndex: number, colIndex: number): [number, number] | null {
-    return spanGrid.value.get(`${rowIndex},${colIndex}`) ?? null
+    return spanResult.value.grid.get(`${rowIndex},${colIndex}`) ?? null
   }
 
   function isSkipped(rowIndex: number, colIndex: number): boolean {
     if (!props.spanMethod) return false
-    // Check if this cell is covered by any span
-    const grid = spanGrid.value
-    for (const [key, span] of grid) {
-      const [ri, ci] = key.split(',').map(Number)
-      const [rspan, cspan] = span
-      if (ri === rowIndex && ci === colIndex) return false // initiating cell
-      if (
-        rowIndex >= ri && rowIndex < ri + rspan &&
-        colIndex >= ci && colIndex < ci + cspan
-      ) {
-        return true
-      }
-    }
-    return false
+    return spanResult.value.skipped.has(`${rowIndex},${colIndex}`)
   }
 
-  return { spanGrid, getSpan, isSkipped }
+  return { getSpan, isSkipped }
 }

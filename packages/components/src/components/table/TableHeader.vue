@@ -35,10 +35,16 @@
       >
         <div class="q-table__header-cell-inner">
           <span :class="cell.column.labelClassName">
-            <template v-if="cell.column.renderHeader">
-              <component :is="cell.column.renderHeader({ column: cell.column, $index: cellIndex })" />
-            </template>
-            <template v-else>{{ cell.column.label }}</template>
+            <slot
+              :name="`header-${cell.column.key}`"
+              :column="cell.column"
+              :index="cellIndex"
+            >
+              <template v-if="cell.column.renderHeader">
+                <component :is="cell.column.renderHeader({ column: cell.column, $index: cellIndex })" />
+              </template>
+              <template v-else>{{ cell.column.label }}</template>
+            </slot>
           </span>
 
           <!-- Sort icons -->
@@ -70,6 +76,10 @@
             <div
               v-if="activeFilterKey === (cell.column.columnKey ?? cell.column.key)"
               class="q-table__filter-dropdown"
+              :class="[
+                cell.column.filterPlacement ? `is-placement-${cell.column.filterPlacement}` : '',
+                cell.column.filterClassName ?? '',
+              ]"
               @click.stop
             >
               <label

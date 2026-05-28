@@ -134,3 +134,14 @@
 .q-table__append {
   text-align: center;
 }
+
+// === Header/Footer slots ===
+.q-table__header-slot,
+.q-table__footer-slot {
+  padding: 8px 0;
+}
+
+// === Native scrollbar ===
+.q-table-wrapper--native-scrollbar {
+  scrollbar-width: auto;
+}

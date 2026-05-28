@@ -15,6 +15,8 @@ export function useResize(props: TableProps, emit: (e: 'header-dragend', payload
   let startX = 0
   let startWidth = 0
   let resizeCol: TableColumn | null = null
+  let rafId: number | null = null
+  let lastEvent: MouseEvent | null = null
 
   function initWidths() {
     for (const col of allLeafColumns(props.columns)) {
@@ -44,14 +46,24 @@ export function useResize(props: TableProps, emit: (e: 'header-dragend', payload
 
   function onMove(e: MouseEvent) {
     if (!resizeCol) return
-    const key = resizingColumnKey.value!
-    const delta = e.clientX - startX
-    const minW = resizeCol.minWidth ? (typeof resizeCol.minWidth === 'number' ? resizeCol.minWidth : parseFloat(resizeCol.minWidth) || 40) : 40
-    const newWidth = Math.max(minW, startWidth + delta)
-    columnWidths[key] = newWidth
+    lastEvent = e
+    if (rafId !== null) return
+    rafId = requestAnimationFrame(() => {
+      rafId = null
+      if (!resizeCol || !lastEvent) return
+      const key = resizingColumnKey.value!
+      const delta = lastEvent.clientX - startX
+      const minW = resizeCol.minWidth ? (typeof resizeCol.minWidth === 'number' ? resizeCol.minWidth : parseFloat(resizeCol.minWidth) || 40) : 40
+      const newWidth = Math.max(minW, startWidth + delta)
+      columnWidths[key] = newWidth
+    })
   }
 
   function onUp(_e: MouseEvent) {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId)
+      rafId = null
+    }
     const col = resizeCol
     const key = resizingColumnKey.value!
     const oldWidth = startWidth
@@ -79,6 +91,10 @@ export function useResize(props: TableProps, emit: (e: 'header-dragend', payload
 
   // Cleanup on unmount
   onUnmounted(() => {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId)
+      rafId = null
+    }
     document.removeEventListener('mousemove', onMove)
     document.removeEventListener('mouseup', onUp)
     document.body.style.cursor = ''

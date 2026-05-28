@@ -23,6 +23,7 @@ export type {
   HeaderRowCell,
   FlatRow,
   RowMeta,
+  TooltipOptions,
 } from './components/table'
 
 export const components = [Button, Table] as const

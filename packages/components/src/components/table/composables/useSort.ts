@@ -51,41 +51,11 @@ export function useSort(
     sortOrder.value = order
   }
 
-  function getSortMethod(col: TableColumn): ((a: any, b: any) => number) | null {
-    if (col.sortMethod) return col.sortMethod
-
-    return (a: any, b: any) => {
-      const key = col.sortBy ? col.sortBy : col.key
-      let va: any, vb: any
-
-      if (typeof key === 'function') {
-        va = key(a)
-        vb = key(b)
-      } else if (Array.isArray(key)) {
-        va = key.map(k => a[k])
-        vb = key.map(k => b[k])
-      } else {
-        va = a[key]
-        vb = b[key]
-      }
-
-      if (va === vb) return 0
-      if (va == null) return -1
-      if (vb == null) return 1
-
-      if (typeof va === 'number' && typeof vb === 'number') {
-        return va - vb
-      }
-      return String(va).localeCompare(String(vb))
-    }
-  }
-
   return {
     sortColumnKey: sortColumnKey as Ref<string | null>,
     sortOrder: sortOrder as Ref<SortOrder>,
     toggleSort,
     clearSort,
     sort,
-    getSortMethod,
   }
 }

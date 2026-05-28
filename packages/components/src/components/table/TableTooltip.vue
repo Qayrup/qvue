@@ -12,8 +12,8 @@
   <Teleport to="body" v-if="visible">
     <div
       ref="popperRef"
-      :class="['q-table-tooltip__popper', `is-${effect}`]"
-      :style="popperStyle"
+      :class="['q-table-tooltip__popper', `is-${effect}`, options?.popperClass]"
+      :style="[popperStyle, options?.popperStyle]"
     >
       <slot name="content">{{ content }}</slot>
     </div>
@@ -22,6 +22,7 @@
 
 <script lang="ts" setup>
 import { ref, nextTick } from 'vue'
+import type { TooltipOptions } from './index'
 
 defineOptions({ name: 'QTableTooltip' })
 
@@ -29,6 +30,7 @@ const props = withDefaults(defineProps<{
   content?: string
   effect?: 'dark' | 'light'
   disabled?: boolean
+  options?: TooltipOptions
 }>(), {
   effect: 'dark',
   disabled: false,
@@ -69,17 +71,38 @@ function position() {
 
   const triggerRect = trigger.getBoundingClientRect()
   const popperRect = popper.getBoundingClientRect()
+  const gap = props.options?.offset ?? 4
+  const placement = props.options?.placement ?? 'bottom'
 
-  let top = triggerRect.bottom + 4
-  let left = triggerRect.left + (triggerRect.width - popperRect.width) / 2
+  let top: number
+  let left: number
+
+  if (placement.startsWith('top')) {
+    top = triggerRect.top - popperRect.height - gap
+  } else {
+    top = triggerRect.bottom + gap
+  }
+
+  if (placement.endsWith('start')) {
+    left = triggerRect.left
+  } else if (placement.endsWith('end')) {
+    left = triggerRect.right - popperRect.width
+  } else {
+    left = triggerRect.left + (triggerRect.width - popperRect.width) / 2
+  }
 
   // Keep within viewport
   if (left < 8) left = 8
   if (left + popperRect.width > window.innerWidth - 8) {
     left = window.innerWidth - popperRect.width - 8
   }
+  if (top < 8) top = 8
   if (top + popperRect.height > window.innerHeight - 8) {
-    top = triggerRect.top - popperRect.height - 4
+    if (placement.startsWith('top')) {
+      top = triggerRect.bottom + gap
+    } else {
+      top = triggerRect.top - popperRect.height - gap
+    }
   }
 
   popperStyle.value = {

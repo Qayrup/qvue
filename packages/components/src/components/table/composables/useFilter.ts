@@ -56,34 +56,11 @@ export function useFilter(
     return vals !== undefined && vals.length > 0
   }
 
-  function applyFilter(data: Record<string, any>[]): Record<string, any>[] {
-    const cols = props.columns.filter(c => c.filters && c.filters.length > 0)
-    if (cols.length === 0) return data
-
-    return data.filter(row => {
-      return cols.every(col => {
-        const key = col.columnKey ?? col.key
-        const vals = filterValues.value.get(key)
-        if (!vals || vals.length === 0) return true
-
-        const method = col.filterMethod ?? ((value: any, _row: any, _col: TableColumn) => {
-          if (Array.isArray(value)) {
-            return value.some((v: any) => vals.includes(v))
-          }
-          return vals.includes(value)
-        })
-
-        return method(row[key], row, col)
-      })
-    })
-  }
-
   return {
     filterValues,
     getColumnFilterValues,
     setColumnFilterValues,
     clearFilter,
     isFilterActive,
-    applyFilter,
   }
 }

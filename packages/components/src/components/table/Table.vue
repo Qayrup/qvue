@@ -5,16 +5,23 @@
     :class="{
       'is-resizing': resizeState.isResizing.value,
       'q-table-wrapper--scrollbar-always': scrollbarAlwaysOn,
+      'q-table-wrapper--native-scrollbar': nativeScrollbar,
     }"
+    :tabindex="scrollbarTabindex"
     :style="wrapperStyle"
+    @scroll="onScroll"
   >
+    <div v-if="$slots.header" class="q-table__header-slot">
+      <slot name="header" />
+    </div>
+
     <div v-if="loading" class="q-table__loading">
       <div class="q-table__loading-spinner" />
     </div>
 
     <table
       :class="tableClasses"
-      :style="{ tableLayout: tableLayout }"
+      :style="{ tableLayout: flexible ? 'auto' : tableLayout }"
     >
       <TableHeader
         :header-rows="headerRows"
@@ -40,11 +47,15 @@
         @resize-start="onResizeStart"
         @filter-change="onFilterChange"
         @toggle-all-selection="selectionState.toggleAllSelection"
-      />
+      >
+        <template v-for="name in headerSlotNames" :key="name" #[name]="slotProps">
+          <slot :name="name" v-bind="slotProps" />
+        </template>
+      </TableHeader>
 
       <TableBody
         :display-data="tableData.displayData.value"
-        :visible-columns="tableData.flatColumns.value"
+        :visible-columns="tableData.visibleColumns.value"
         :selection-column="selectionColumn"
         :has-expand-column="hasExpandColumn"
         :index-column="indexColumn"
@@ -53,7 +64,9 @@
         :empty-text="emptyText"
         :row-key="rowKey"
         :size="size"
+        :indent="indent"
         :tooltip-effect="tooltipEffect"
+        :tooltip-options="tooltipOptions"
         :highlight-current-row="highlightCurrentRow"
         :current-row-key="highlightState.currentRowKey.value"
         :column-widths="resizeState.columnWidths"
@@ -61,7 +74,9 @@
         :is-row-selected="selectionState.isRowSelected"
         :is-row-selectable="selectionState.isRowSelectable"
         :is-row-expanded="expandState.isExpanded"
+        :is-row-loading="expandState.isRowLoading"
         :is-current-row="highlightState.isCurrentRow"
+        :row-expandable="rowExpandable"
         :get-span="spanState.getSpan"
         :is-cell-skipped="spanState.isSkipped"
         :summary-method="summaryMethod"
@@ -81,7 +96,7 @@
         @toggle-row-expansion="onToggleRowExpansion"
         @set-current-row="onSetCurrentRow"
       >
-        <template v-for="col in leafColumns" :key="col.key" #[col.key]="slotProps">
+        <template v-for="col in tableData.flatColumns.value" :key="col.key" #[col.key]="slotProps">
           <slot :name="col.key" v-bind="slotProps" />
         </template>
         <template #append>
@@ -92,11 +107,15 @@
         </template>
       </TableBody>
     </table>
+
+    <div v-if="$slots.footer" class="q-table__footer-slot">
+      <slot name="footer" />
+    </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, computed } from 'vue'
+import { ref, computed, useSlots } from 'vue'
 import type { TableProps, TableEmits, TableColumn, TableInstance } from './index'
 import TableHeader from './TableHeader.vue'
 import TableBody from './TableBody.vue'
@@ -130,11 +149,20 @@ const props = withDefaults(defineProps<TableProps>(), {
   scrollbarAlwaysOn: false,
   showSummary: false,
   sumText: '合计',
+  indent: 24,
+  flexible: false,
+  nativeScrollbar: false,
 })
 
 const emit = defineEmits<TableEmits>()
+const slots = useSlots()
 
 const wrapperRef = ref<HTMLElement | null>(null)
+
+// Header slot names for forwarding to TableHeader
+const headerSlotNames = computed(() =>
+  Object.keys(slots).filter(name => name.startsWith('header-'))
+)
 
 // --- Composables ---
 const sortState = useSort(props, (e, p) => (emit as any)(e, p))
@@ -155,6 +183,8 @@ const tableData = useTableData(
   sortStateRef,
   filterStateRef,
   expandState.expandedRowKeys,
+  expandState.lazyChildrenCache,
+  expandState.preservedRowKeys,
 )
 
 const resizeState = useResize(props, (e, p) => (emit as any)(e, p))
@@ -168,18 +198,6 @@ const fixedState = useFixed(tableData.flatColumns, resizeState.columnWidths)
 const fixedOffsets = fixedState.fixedOffsets
 
 // --- Column helpers ---
-const leafColumns = computed<TableColumn[]>(() => {
-  const out: TableColumn[] = []
-  function walk(cols: TableColumn[]) {
-    for (const col of cols) {
-      if (col.children && col.children.length > 0) walk(col.children)
-      else out.push(col)
-    }
-  }
-  walk(props.columns)
-  return out
-})
-
 const selectionColumn = computed(() =>
   props.columns.find(c => c.type === 'selection')
 )
@@ -244,6 +262,19 @@ function onSetCurrentRow(row: any) {
   highlightState.setCurrentRow(row)
 }
 
+// Scroll event with RAF throttle
+let scrollRaf: number | null = null
+function onScroll() {
+  if (scrollRaf !== null) return
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = null
+    const el = wrapperRef.value
+    if (el) {
+      emit('scroll', { scrollTop: el.scrollTop, scrollLeft: el.scrollLeft })
+    }
+  })
+}
+
 // --- Expose ---
 defineExpose<TableInstance>({
   clearSelection: selectionState.clearSelection,
@@ -258,6 +289,8 @@ defineExpose<TableInstance>({
   scrollTo: layout.scrollTo,
   setScrollTop: layout.setScrollTop,
   setScrollLeft: layout.setScrollLeft,
+  getSelectionRows: selectionState.getSelectedRows,
+  updateKeyChildren: expandState.updateKeyChildren,
 })
 </script>
 

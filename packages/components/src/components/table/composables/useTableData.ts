@@ -8,6 +8,8 @@ export function useTableData(
   sortState: Ref<SortState>,
   filterState: Ref<FilterState>,
   expandedRowKeys: Ref<Set<string | number>>,
+  lazyChildrenCache?: Map<string | number, any[]>,
+  preservedRowKeys?: Ref<Set<string | number>>,
 ) {
   // Flatten tree data
   const flatTreeData = computed<FlatRow[]>(() => {
@@ -34,22 +36,26 @@ export function useTableData(
     function flatten(nodes: Record<string, any>[], level: number, parentKey: string | number | null): FlatRow[] {
       return nodes.flatMap((node, i) => {
         const key = node[props.rowKey ?? 'id'] ?? `${parentKey ?? 'root'}-${i}`
-        const children = node[childrenKey]
+        const loadChildren = node[childrenKey] ?? lazyChildrenCache?.get(key)
         const hasChildren = hasChildrenKey
           ? !!node[hasChildrenKey]
-          : (children && children.length > 0)
+          : (loadChildren && loadChildren.length > 0)
         const isExp = expanded.has(key)
+        const preserved = preservedRowKeys?.value
+        const isPreserved = preserved?.has(key) ?? false
+        const effectiveExpanded = isExp || isPreserved
         const meta: RowMeta = {
           _rowKey: key,
           _level: level,
           _parentKey: parentKey,
           _hasChildren: hasChildren ?? false,
           _expanded: isExp,
+          _preserved: isPreserved && !isExp,
         }
         const flat: FlatRow = { ...node, _meta: meta }
         const result: FlatRow[] = [flat]
-        if (isExp && hasChildren && children) {
-          result.push(...flatten(children, level + 1, key))
+        if (effectiveExpanded && hasChildren && loadChildren) {
+          result.push(...flatten(loadChildren, level + 1, key))
         }
         return result
       })
@@ -119,17 +125,11 @@ export function useTableData(
     return [...filteredData.value].sort((a, b) => method(a, b) * factor)
   })
 
-  // Extract visible (non-special) columns
-  const visibleColumns = computed<TableColumn[]>(() => {
-    return props.columns.filter(c => !c.type || c.type === 'default')
-  })
-
-  // All columns as they appear in the table (including special types)
+  // All leaf columns (includes special types for fixed positioning, slots, span)
   const flatColumns = computed<TableColumn[]>(() => {
     const result: TableColumn[] = []
     for (const col of props.columns) {
       if (col.children && col.children.length > 0) {
-        // Flatten children of multi-level headers
         const flattenCols = (cols: TableColumn[]): TableColumn[] => {
           return cols.flatMap(c => {
             if (c.children && c.children.length > 0) {
@@ -144,6 +144,11 @@ export function useTableData(
       }
     }
     return result
+  })
+
+  // Data-cell columns only (exclude selection, expand, index)
+  const visibleColumns = computed<TableColumn[]>(() => {
+    return flatColumns.value.filter(c => !c.type || c.type === 'default')
   })
 
   return {
