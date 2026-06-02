@@ -1,0 +1,177 @@
+@use '../../styles/mixins.scss' as *;
+@use '../../styles/variables.scss' as *;
+
+:root {
+  --q-radio-color: var(--q-text-primary);
+  --q-radio-checked-color: var(--q-color-primary);
+  --q-radio-disabled-color: var(--q-text-disabled);
+  --q-radio-border-color: var(--q-border-color-base);
+  --q-radio-dot-color: var(--q-color-primary);
+  --q-radio-indicator-size: 16px;
+  --q-radio-dot-size: 8px;
+  --q-radio-font-size: 14px;
+  --q-radio-gap: 8px;
+
+  // Button variant
+  --q-radio-button-bg: #ffffff;
+  --q-radio-button-border: #dcdfe6;
+  --q-radio-button-checked-bg: var(--q-color-primary);
+  --q-radio-button-checked-text: #ffffff;
+  --q-radio-button-checked-border: var(--q-color-primary);
+}
+
+// === QRadio ===
+@include b(radio) {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--q-radio-font-size);
+  color: var(--q-radio-color);
+  cursor: pointer;
+  user-select: none;
+  margin-right: 16px;
+  vertical-align: middle;
+  white-space: nowrap;
+
+  &:last-child {
+    margin-right: 0;
+  }
+
+  @include when(disabled) {
+    cursor: not-allowed;
+    color: var(--q-radio-disabled-color);
+
+    .q-radio__indicator {
+      border-color: var(--q-border-color-lighter);
+    }
+
+    .q-radio__dot {
+      background-color: var(--q-text-disabled);
+    }
+  }
+
+  @include when(border) {
+    border: 1px solid var(--q-radio-border-color);
+    border-radius: $border-radius-base;
+    padding: 8px 16px;
+
+    @include when(checked) {
+      border-color: var(--q-radio-dot-color);
+    }
+  }
+
+  &__input {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--q-radio-indicator-size);
+    height: var(--q-radio-indicator-size);
+    flex-shrink: 0;
+  }
+
+  &__native {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: inherit;
+    margin: 0;
+  }
+
+  &__indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--q-radio-indicator-size);
+    height: var(--q-radio-indicator-size);
+    border: 1px solid var(--q-radio-border-color);
+    border-radius: 50%;
+    background-color: #ffffff;
+    transition: border-color 0.15s;
+  }
+
+  @include when(checked) {
+    .q-radio__indicator {
+      border-color: var(--q-radio-dot-color);
+    }
+  }
+
+  &__dot {
+    width: var(--q-radio-dot-size);
+    height: var(--q-radio-dot-size);
+    border-radius: 50%;
+    background-color: var(--q-radio-dot-color);
+  }
+
+  &__label {
+    margin-left: var(--q-radio-gap);
+    font-size: var(--q-radio-font-size);
+  }
+}
+
+// === QRadioGroup ===
+@include b(radio-group) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+
+  // Button theme
+  @include m(button) {
+    .q-radio--button {
+      margin-right: 0;
+      border: 1px solid var(--q-radio-button-border);
+      border-radius: 0;
+      padding: 8px 16px;
+      background-color: var(--q-radio-button-bg);
+
+      &:first-child {
+        border-radius: $border-radius-base 0 0 $border-radius-base;
+      }
+
+      &:last-child {
+        border-radius: 0 $border-radius-base $border-radius-base 0;
+      }
+
+      &:not(:first-child) {
+        margin-left: -1px;
+      }
+
+      @include when(checked) {
+        background-color: var(--q-radio-button-checked-bg);
+        border-color: var(--q-radio-button-checked-border);
+        color: var(--q-radio-button-checked-text);
+        z-index: 1;
+      }
+
+      @include when(disabled) {
+        background-color: var(--q-bg-color-disabled);
+        border-color: var(--q-border-color-lighter);
+        color: var(--q-text-disabled);
+      }
+
+      .q-radio__input,
+      .q-radio__indicator,
+      .q-radio__dot {
+        display: none;
+      }
+
+      .q-radio__label {
+        margin-left: 0;
+      }
+    }
+  }
+
+  // Filled variant
+  @include m(filled) {
+    .q-radio--button {
+      border: none;
+      padding: 10px 20px;
+
+      @include when(checked) {
+        background-color: var(--q-color-primary-light-7);
+        color: var(--q-color-primary);
+      }
+    }
+  }
+}

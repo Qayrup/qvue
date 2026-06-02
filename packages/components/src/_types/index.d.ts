@@ -8,5 +8,9 @@ declare module 'vue' {
     QMenuItem: typeof import('../components/menu').MenuItem
     QSubMenu: typeof import('../components/menu').SubMenu
     QMenuItemGroup: typeof import('../components/menu').MenuItemGroup
+    QCheckbox: typeof import('../components/checkbox').Checkbox
+    QCheckboxGroup: typeof import('../components/checkbox').CheckboxGroup
+    QRadio: typeof import('../components/radio').Radio
+    QRadioGroup: typeof import('../components/radio').RadioGroup
   }
 }

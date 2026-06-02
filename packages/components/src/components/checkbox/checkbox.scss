@@ -1,0 +1,175 @@
+@use '../../styles/mixins.scss' as *;
+@use '../../styles/variables.scss' as *;
+
+:root {
+  --q-checkbox-color: var(--q-text-primary);
+  --q-checkbox-checked-color: var(--q-color-primary);
+  --q-checkbox-disabled-color: var(--q-text-disabled);
+  --q-checkbox-border-color: var(--q-border-color-base);
+  --q-checkbox-checked-bg: var(--q-color-primary);
+  --q-checkbox-checked-border: var(--q-color-primary);
+  --q-checkbox-indicator-size: 16px;
+  --q-checkbox-font-size: 14px;
+  --q-checkbox-gap: 8px;
+
+  // Button variant
+  --q-checkbox-button-bg: #ffffff;
+  --q-checkbox-button-border: #dcdfe6;
+  --q-checkbox-button-checked-bg: var(--q-color-primary);
+  --q-checkbox-button-checked-text: #ffffff;
+  --q-checkbox-button-checked-border: var(--q-color-primary);
+}
+
+// === QCheckbox ===
+@include b(checkbox) {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--q-checkbox-font-size);
+  color: var(--q-checkbox-color);
+  cursor: pointer;
+  user-select: none;
+  margin-right: 16px;
+  vertical-align: middle;
+  white-space: nowrap;
+
+  &:last-child {
+    margin-right: 0;
+  }
+
+  @include when(disabled) {
+    cursor: not-allowed;
+    color: var(--q-checkbox-disabled-color);
+
+    .q-checkbox__indicator {
+      background-color: var(--q-bg-color-disabled);
+      border-color: var(--q-border-color-lighter);
+    }
+  }
+
+  @include when(border) {
+    border: 1px solid var(--q-checkbox-border-color);
+    border-radius: $border-radius-base;
+    padding: 8px 16px;
+
+    @include when(checked) {
+      border-color: var(--q-checkbox-checked-border);
+    }
+  }
+
+  &__input {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--q-checkbox-indicator-size);
+    height: var(--q-checkbox-indicator-size);
+    flex-shrink: 0;
+
+    @include when(indeterminate) {
+      .q-checkbox__indicator {
+        background-color: var(--q-checkbox-checked-bg);
+        border-color: var(--q-checkbox-checked-border);
+      }
+    }
+  }
+
+  &__native {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: inherit;
+    margin: 0;
+  }
+
+  &__indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--q-checkbox-indicator-size);
+    height: var(--q-checkbox-indicator-size);
+    border: 1px solid var(--q-checkbox-border-color);
+    border-radius: 2px;
+    color: #ffffff;
+    background-color: #ffffff;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+
+  @include when(checked) {
+    .q-checkbox__indicator {
+      background-color: var(--q-checkbox-checked-bg);
+      border-color: var(--q-checkbox-checked-border);
+    }
+  }
+
+  &__label {
+    margin-left: var(--q-checkbox-gap);
+    font-size: var(--q-checkbox-font-size);
+  }
+}
+
+// === QCheckboxGroup ===
+@include b(checkbox-group) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+
+  // Button theme
+  @include m(button) {
+    .q-checkbox--button {
+      margin-right: 0;
+      border: 1px solid var(--q-checkbox-button-border);
+      border-radius: 0;
+      padding: 8px 16px;
+      background-color: var(--q-checkbox-button-bg);
+
+      &:first-child {
+        border-radius: $border-radius-base 0 0 $border-radius-base;
+      }
+
+      &:last-child {
+        border-radius: 0 $border-radius-base $border-radius-base 0;
+      }
+
+      &:not(:first-child) {
+        margin-left: -1px;
+      }
+
+      @include when(checked) {
+        background-color: var(--q-checkbox-button-checked-bg);
+        border-color: var(--q-checkbox-button-checked-border);
+        color: var(--q-checkbox-button-checked-text);
+        z-index: 1;
+      }
+
+      @include when(disabled) {
+        background-color: var(--q-bg-color-disabled);
+        border-color: var(--q-border-color-lighter);
+        color: var(--q-text-disabled);
+      }
+
+      .q-checkbox__input,
+      .q-checkbox__indicator {
+        display: none;
+      }
+
+      .q-checkbox__label {
+        margin-left: 0;
+      }
+    }
+  }
+
+  // Filled variant (overrides outline defaults)
+  @include m(filled) {
+    .q-checkbox--button {
+      border: none;
+      padding: 10px 20px;
+
+      @include when(checked) {
+        background-color: var(--q-color-primary-light-7);
+        color: var(--q-color-primary);
+      }
+    }
+  }
+}

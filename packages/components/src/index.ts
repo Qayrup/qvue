@@ -3,8 +3,10 @@ import './styles/index.scss'
 import { Button } from './components/button'
 import { Table } from './components/table'
 import { Menu, MenuItem, SubMenu, MenuItemGroup } from './components/menu'
+import { Checkbox, CheckboxGroup } from './components/checkbox'
+import { Radio, RadioGroup } from './components/radio'
 
-export { Button, Table, Menu, MenuItem, SubMenu, MenuItemGroup }
+export { Button, Table, Menu, MenuItem, SubMenu, MenuItemGroup, Checkbox, CheckboxGroup, Radio, RadioGroup }
 export type { ButtonProps, ButtonEmits, ButtonType, ButtonSize, ButtonNativeType } from './components/button'
 export type {
   TableProps,
@@ -38,8 +40,29 @@ export type {
   MenuItemProps,
   MenuItemGroupProps,
 } from './components/menu'
+export type {
+  CheckboxProps,
+  CheckboxEmits,
+  CheckboxGroupProps,
+  CheckboxGroupEmits,
+  CheckboxOption,
+  CheckboxSize,
+  CheckboxTheme,
+  CheckboxVariant,
+} from './components/checkbox'
+export type {
+  RadioProps,
+  RadioEmits,
+  RadioGroupProps,
+  RadioGroupEmits,
+  RadioOption,
+  RadioOptionObj,
+  RadioSize,
+  RadioTheme,
+  RadioVariant,
+} from './components/radio'
 
-export const components = [Button, Table, Menu, MenuItem, SubMenu, MenuItemGroup] as const
+export const components = [Button, Table, Menu, MenuItem, SubMenu, MenuItemGroup, Checkbox, CheckboxGroup, Radio, RadioGroup] as const
 
 export const install = (app: App) => {
   for (const comp of components) {
