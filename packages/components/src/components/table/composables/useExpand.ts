@@ -1,13 +1,15 @@
-import { ref, watch, reactive, type Ref } from 'vue'
+import { ref, watch, reactive } from 'vue'
 import type { TableProps } from '../index'
 
-export function useExpand(props: TableProps, emit: (e: 'expand-change', payload: { row: any; expanded: boolean }) => void) {
+export function useExpand(
+  props: TableProps,
+  onExpandChange: (row: any, expanded: boolean) => void,
+) {
   const expandedRowKeys = ref<Set<string | number>>(new Set())
   const lazyChildrenCache = reactive<Map<string | number, any[]>>(new Map())
   const loadingRowKeys = ref<Set<string | number>>(new Set())
   const preservedRowKeys = ref<Set<string | number>>(new Set())
 
-  // Initialize
   function initExpand() {
     if (props.expandRowKeys) {
       expandedRowKeys.value = new Set(props.expandRowKeys)
@@ -44,7 +46,6 @@ export function useExpand(props: TableProps, emit: (e: 'expand-change', payload:
     if (target) {
       newSet.add(key)
 
-      // Lazy loading: trigger load when expanding a node that has children hint but no data
       const tp = props.treeProps
       if (tp?.lazy && tp?.load) {
         const childrenKey = tp.children ?? 'children'
@@ -79,7 +80,7 @@ export function useExpand(props: TableProps, emit: (e: 'expand-change', payload:
     }
 
     expandedRowKeys.value = newSet
-    emit('expand-change', { row, expanded: target })
+    onExpandChange(row, target)
   }
 
   function expandAll() {
@@ -105,10 +106,10 @@ export function useExpand(props: TableProps, emit: (e: 'expand-change', payload:
   }
 
   return {
-    expandedRowKeys: expandedRowKeys as Ref<Set<string | number>>,
+    expandedRowKeys,
     lazyChildrenCache,
-    loadingRowKeys: loadingRowKeys as Ref<Set<string | number>>,
-    preservedRowKeys: preservedRowKeys as Ref<Set<string | number>>,
+    loadingRowKeys,
+    preservedRowKeys,
     isExpanded,
     isRowLoading,
     toggleRowExpansion,

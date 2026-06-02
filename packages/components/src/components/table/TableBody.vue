@@ -3,12 +3,12 @@
     <!-- Empty state -->
     <tr v-if="displayData.length === 0">
       <td :colspan="totalColumns" class="q-table__empty">
-        <slot name="empty">{{ emptyText }}</slot>
+        <slot name="empty">{{ ctx.emptyText.value }}</slot>
       </td>
     </tr>
 
     <!-- Data rows -->
-    <template v-for="(row, rowIndex) in displayData" :key="row._meta?._rowKey ?? row[rowKey] ?? rowIndex">
+    <template v-for="(row, rowIndex) in displayData" :key="row._meta?._rowKey ?? row[ctx.rowKey.value] ?? rowIndex">
       <tr
         :class="rowClasses(row, rowIndex)"
         :style="rowStyles(row, rowIndex)"
@@ -18,17 +18,17 @@
       >
         <!-- Selection checkbox -->
         <td
-          v-if="selectionColumn"
+          v-if="ctx.selectionColumn.value"
           class="q-table__cell q-table__cell--selection"
           :style="treeIndentStyle(row)"
         >
           <label class="q-table__checkbox-wrapper">
             <input
               type="checkbox"
-              :checked="isSelected(row)"
-              :disabled="!isSelectable(row, rowIndex)"
+              :checked="ctx.isRowSelected(row)"
+              :disabled="!ctx.isRowSelectable(row, rowIndex)"
               :aria-label="`Select row ${rowIndex + 1}`"
-              @change="onToggleSelection(row)"
+              @change="$emit('toggle-row-selection', row)"
             />
             <span class="q-table__checkbox-indicator" />
           </label>
@@ -40,16 +40,14 @@
           class="q-table__cell q-table__cell--expand"
           :style="treeIndentStyle(row)"
         >
-          <!-- Loading spinner for lazy nodes -->
           <span
-            v-if="isLoadingRow(row)"
+            v-if="ctx.isRowLoading(row)"
             class="q-table__expand-loading"
           >
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="q-table__loading-spin">
               <path d="M12 4V2A10 10 0 0 0 2 12h2a8 8 0 0 1 8-8z"/>
             </svg>
           </span>
-          <!-- Expand icon for expandable nodes -->
           <button
             v-else-if="showExpandIcon(row, rowIndex)"
             type="button"
@@ -57,7 +55,7 @@
             :class="{ 'is-expanded': row._meta?._expanded }"
             :aria-expanded="row._meta?._expanded ? 'true' : 'false'"
             :aria-label="row._meta?._expanded ? 'Collapse row' : 'Expand row'"
-            @click.stop="onToggleExpand(row)"
+            @click.stop="$emit('toggle-row-expansion', row)"
           >
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
               <path d="M8 5l8 7-8 7V5z"/>
@@ -80,16 +78,15 @@
           :key="col.columnKey ?? col.key"
           :class="cellClasses(row, col, rowIndex, colIndex)"
           :style="cellStyles(row, col, rowIndex, colIndex)"
-          :rowspan="getRowSpan(rowIndex, colIndex)"
-          :colspan="getColSpan(rowIndex, colIndex)"
+          :rowspan="ctx.getSpan(rowIndex, colIndex)?.[0]"
+          :colspan="ctx.getSpan(rowIndex, colIndex)?.[1]"
           @mouseenter="onCellMouseEnter(row, col, $event)"
           @mouseleave="onCellMouseLeave(row, col, $event)"
           @click="onCellClick(row, col, $event)"
           @dblclick="onCellDblclick(row, col, $event)"
           @contextmenu.prevent="onCellContextmenu(row, col, $event)"
         >
-          <!-- Skip if covered by span-method -->
-          <template v-if="!cellSkipped(rowIndex, colIndex)">
+          <template v-if="!ctx.isCellSkipped(rowIndex, colIndex)">
             <QTableTooltip
               v-if="col.showOverflowTooltip"
               :effect="getTooltipEffect(col)"
@@ -121,7 +118,7 @@
     </template>
 
     <!-- Summary row -->
-    <tr v-if="showSummary && displayData.length > 0" class="q-table__summary-row">
+    <tr v-if="ctx.showSummary.value && displayData.length > 0" class="q-table__summary-row">
       <td
         v-for="(col, ci) in visibleColumns"
         :key="col.columnKey ?? col.key"
@@ -142,8 +139,8 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
-import type { TableColumn, FlatRow } from './index'
-import type { FixedOffset } from './composables/useFixed'
+import type { TableColumn, FlatRow, TooltipOptions } from './index'
+import { useTableContext } from './composables/useTableContext'
 import QTableTooltip from './TableTooltip.vue'
 
 defineOptions({ name: 'QTableBody' })
@@ -151,39 +148,14 @@ defineOptions({ name: 'QTableBody' })
 const props = withDefaults(defineProps<{
   displayData: FlatRow[]
   visibleColumns: TableColumn[]
-  selectionColumn?: TableColumn
   hasExpandColumn?: boolean
   indexColumn?: TableColumn
-  showSummary?: boolean
-  sumText?: string
-  emptyText?: string
-  rowKey?: string
-  size?: string
-  indent?: number
-  tooltipEffect?: 'dark' | 'light'
-  tooltipOptions?: import('./index').TooltipOptions
-  highlightCurrentRow?: boolean
-  currentRowKey?: string | number | null
-  columnWidths?: Record<string, number>
-  fixedOffsets?: Map<string, FixedOffset>
-  isRowSelected?: (row: any) => boolean
-  isRowSelectable?: (row: any, index: number) => boolean
-  isRowExpanded?: (row: any) => boolean
-  isRowLoading?: (row: any) => boolean
-  isCurrentRow?: (row: any) => boolean
-  rowExpandable?: (row: any, index: number) => boolean
-  getSpan?: (rowIndex: number, colIndex: number) => [number, number] | null
-  isCellSkipped?: (rowIndex: number, colIndex: number) => boolean
   summaryMethod?: (params: { columns: TableColumn[]; data: any[] }) => (string | any)[]
   rowClassName?: string | ((data: { row: any; rowIndex: number }) => string)
   rowStyle?: Record<string, any> | ((data: { row: any; rowIndex: number }) => Record<string, any>)
   cellClassName?: string | ((data: { row: any; column: TableColumn; rowIndex: number; columnIndex: number }) => string)
   cellStyle?: Record<string, any> | ((data: { row: any; column: TableColumn; rowIndex: number; columnIndex: number }) => Record<string, any>)
-}>(), {
-  emptyText: '暂无数据',
-  rowKey: 'id',
-  tooltipEffect: 'dark',
-})
+}>(), {})
 
 const emit = defineEmits<{
   (e: 'cell-mouse-enter', payload: any): void
@@ -199,9 +171,11 @@ const emit = defineEmits<{
   (e: 'set-current-row', row: any): void
 }>()
 
+const ctx = useTableContext()
+
 const totalColumns = computed(() => {
   let n = props.visibleColumns.length
-  if (props.selectionColumn) n++
+  if (ctx.selectionColumn.value) n++
   if (props.hasExpandColumn) n++
   if (props.indexColumn) n++
   return n
@@ -211,9 +185,8 @@ const summaryValues = computed(() => {
   if (props.summaryMethod) {
     return props.summaryMethod({ columns: props.visibleColumns, data: props.displayData })
   }
-  // Default summary: sum for numbers, empty for others
   return props.visibleColumns.map((col, ci) => {
-    if (ci === 0 && props.sumText) return props.sumText
+    if (ci === 0 && ctx.sumText.value) return ctx.sumText.value
     let sum = 0
     for (const row of props.displayData) {
       const v = row[col.key]
@@ -248,12 +221,12 @@ function tooltipContent(row: Record<string, any>, col: TableColumn, index: numbe
 function getTooltipEffect(col: TableColumn): 'dark' | 'light' {
   const sot = col.showOverflowTooltip
   if (typeof sot === 'object' && sot.effect) return sot.effect
-  return props.tooltipEffect ?? 'dark'
+  return ctx.tooltipEffect.value
 }
 
-function getTooltipOptions(col: TableColumn): import('./index').TooltipOptions | undefined {
+function getTooltipOptions(col: TableColumn): TooltipOptions | undefined {
   const sot = col.showOverflowTooltip
-  const base = props.tooltipOptions ? { ...props.tooltipOptions } : {}
+  const base = ctx.tooltipOptions.value ? { ...ctx.tooltipOptions.value } : {}
   if (typeof sot === 'object') {
     return {
       placement: sot.placement ?? base.placement,
@@ -268,14 +241,10 @@ function getTooltipOptions(col: TableColumn): import('./index').TooltipOptions |
 function showExpandIcon(row: any, rowIndex: number): boolean {
   const meta = row._meta
   if (!meta?._hasChildren) return false
-  if (props.rowExpandable) {
-    return props.rowExpandable(row, rowIndex)
+  if (ctx.rowExpandable) {
+    return ctx.rowExpandable(row, rowIndex)
   }
   return true
-}
-
-function isLoadingRow(row: any): boolean {
-  return props.isRowLoading?.(row) ?? false
 }
 
 function renderIndex(rowIndex: number): number | string {
@@ -285,33 +254,15 @@ function renderIndex(rowIndex: number): number | string {
   return (col.index ?? 0) + rowIndex + 1
 }
 
-function isSelected(row: any): boolean {
-  return props.isRowSelected?.(row) ?? false
-}
-
-function isSelectable(row: any, index: number): boolean {
-  return props.isRowSelectable?.(row, index) ?? true
-}
-
 function cellSkipped(rowIndex: number, colIndex: number): boolean {
-  return props.isCellSkipped?.(rowIndex, colIndex) ?? false
-}
-
-function getRowSpan(rowIndex: number, colIndex: number): number | undefined {
-  const span = props.getSpan?.(rowIndex, colIndex)
-  return span?.[0] ?? undefined
-}
-
-function getColSpan(rowIndex: number, colIndex: number): number | undefined {
-  const span = props.getSpan?.(rowIndex, colIndex)
-  return span?.[1] ?? undefined
+  return ctx.isCellSkipped(rowIndex, colIndex)
 }
 
 // --- Classes and styles ---
 
 function rowClasses(row: any, rowIndex: number): any[] {
   const classes: any[] = ['q-table__row']
-  if (props.isCurrentRow?.(row)) classes.push('is-current')
+  if (ctx.isCurrentRow(row)) classes.push('is-current')
   if (row._meta?._expanded) classes.push('is-expanded')
   if (row._meta?._preserved) classes.push('is-preserved-collapsed')
   const custom = props.rowClassName
@@ -330,9 +281,8 @@ function cellClasses(row: any, col: TableColumn, rowIndex: number, colIndex: num
   const classes: any[] = ['q-table__cell']
   if (col.align) classes.push(`is-${col.align}`)
 
-  // Fixed column classes
   const key = col.columnKey ?? col.key
-  const offset = props.fixedOffsets?.get(key)
+  const offset = ctx.fixedOffsets.value.get(key)
   if (offset) {
     classes.push(offset.left !== undefined ? 'is-fixed-left' : 'is-fixed-right')
     if (offset.isLastLeft) classes.push('is-last-fixed-left')
@@ -351,14 +301,12 @@ function cellClasses(row: any, col: TableColumn, rowIndex: number, colIndex: num
 function cellStyles(row: any, col: TableColumn, rowIndex: number, colIndex: number): Record<string, any> {
   const styles: Record<string, any> = {}
 
-  // Width
   const key = col.columnKey ?? col.key
-  const w = props.columnWidths?.[key] ?? col.width
+  const w = ctx.columnWidths[key] ?? col.width
   if (w) styles.width = typeof w === 'number' ? `${w}px` : w
   if (col.minWidth) styles.minWidth = typeof col.minWidth === 'number' ? `${col.minWidth}px` : col.minWidth
 
-  // Fixed positioning
-  const offset = props.fixedOffsets?.get(key)
+  const offset = ctx.fixedOffsets.value.get(key)
   if (offset) {
     styles.position = 'sticky'
     styles.zIndex = offset.zIndex
@@ -366,11 +314,10 @@ function cellStyles(row: any, col: TableColumn, rowIndex: number, colIndex: numb
     if (offset.right !== undefined) styles.right = offset.right
   }
 
-  // Tree indentation on first non-special column
-  const isFirstCol = colIndex === 0 && !props.selectionColumn && !props.hasExpandColumn && !props.indexColumn
+  const isFirstCol = colIndex === 0 && !ctx.selectionColumn.value && !props.hasExpandColumn && !props.indexColumn
   const meta = row._meta
   if (isFirstCol && meta && meta._level > 0) {
-    const indent = props.indent ?? 24
+    const indent = ctx.indent.value
     styles.paddingLeft = `${meta._level * indent + 12}px`
   }
 
@@ -388,7 +335,7 @@ function treeIndentStyle(row: any): Record<string, any> {
   const styles: Record<string, any> = {}
   const meta = row._meta
   if (meta && meta._level > 0) {
-    const indent = props.indent ?? 24
+    const indent = ctx.indent.value
     styles.paddingLeft = `${meta._level * indent + 12}px`
   }
   return styles
@@ -406,7 +353,7 @@ function onCellMouseLeave(row: any, col: TableColumn, event: MouseEvent) {
 
 function onCellClick(row: any, col: TableColumn, event: MouseEvent) {
   emit('cell-click', { row, column: col, cell: event.currentTarget as HTMLElement, event })
-  if (props.highlightCurrentRow) {
+  if (ctx.highlightCurrentRow.value) {
     emit('set-current-row', row)
   }
 }
@@ -432,13 +379,5 @@ function onRowDblclick(row: any, event: MouseEvent) {
 function onRowContextmenu(row: any, event: MouseEvent) {
   const col = props.visibleColumns[0]
   emit('row-contextmenu', { row, column: col, event })
-}
-
-function onToggleSelection(row: any) {
-  emit('toggle-row-selection', row)
-}
-
-function onToggleExpand(row: any) {
-  emit('toggle-row-expansion', row)
 }
 </script>

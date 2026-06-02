@@ -1,9 +1,9 @@
-import { ref, watch, type Ref } from 'vue'
+import { ref, watch } from 'vue'
 import type { TableProps } from '../index'
 
 export function useHighlight(
   props: TableProps,
-  emit: (e: 'current-change', payload: { currentRow: any; oldCurrentRow: any }) => void,
+  onCurrentChange: (currentRow: any, oldCurrentRow: any) => void,
 ) {
   const currentRowKey = ref<string | number | null>(props.currentRowKey ?? null)
 
@@ -16,7 +16,7 @@ export function useHighlight(
     if (key === undefined) return
     const old = currentRowKey.value
     currentRowKey.value = key
-    emit('current-change', { currentRow: row, oldCurrentRow: old })
+    onCurrentChange(row, old)
   }
 
   function isCurrentRow(row: Record<string, any>): boolean {
@@ -30,7 +30,7 @@ export function useHighlight(
   }
 
   return {
-    currentRowKey: currentRowKey as Ref<string | number | null>,
+    currentRowKey,
     setCurrentRow,
     isCurrentRow,
     clearCurrentRow,

@@ -1,12 +1,11 @@
 import { computed, type Ref } from 'vue'
-import type { TableColumn, TableProps, FlatRow, RowMeta } from '../index'
-import type { SortState } from './useSort'
-import type { FilterState } from './useFilter'
+import type { TableColumn, TableProps, FlatRow, RowMeta, SortOrder } from '../index'
 
 export function useTableData(
   props: TableProps,
-  sortState: Ref<SortState>,
-  filterState: Ref<FilterState>,
+  sortColumnKey: Ref<string | null>,
+  sortOrder: Ref<SortOrder>,
+  filterValues: Ref<Map<string, any[]>>,
   expandedRowKeys: Ref<Set<string | number>>,
   lazyChildrenCache?: Map<string | number, any[]>,
   preservedRowKeys?: Ref<Set<string | number>>,
@@ -66,7 +65,7 @@ export function useTableData(
 
   // Apply filter
   const filteredData = computed<FlatRow[]>(() => {
-    const fState = filterState.value
+    const fv = filterValues.value
     const activeCols = props.columns.filter(c => c.filters && c.filters.length > 0)
 
     if (activeCols.length === 0) return flatTreeData.value
@@ -74,7 +73,7 @@ export function useTableData(
     return flatTreeData.value.filter(row => {
       return activeCols.every(col => {
         const key = col.columnKey ?? col.key
-        const vals = fState.filterValues.get(key)
+        const vals = fv.get(key)
         if (!vals || vals.length === 0) return true
 
         const method = col.filterMethod ?? ((value: any, _row: any, _col: TableColumn) => {
@@ -91,14 +90,14 @@ export function useTableData(
 
   // Apply sort
   const displayData = computed<FlatRow[]>(() => {
-    const s = sortState.value
-    if (!s.sortColumnKey || !s.sortOrder) return filteredData.value
+    const scKey = sortColumnKey.value
+    const sOrder = sortOrder.value
+    if (!scKey || !sOrder) return filteredData.value
 
-    const sortCol = props.columns.find(c => (c.columnKey ?? c.key) === s.sortColumnKey)
+    const sortCol = props.columns.find(c => (c.columnKey ?? c.key) === scKey)
     if (!sortCol) return filteredData.value
 
-    const order = s.sortOrder
-    const factor = order === 'asc' ? 1 : -1
+    const factor = sOrder === 'asc' ? 1 : -1
 
     const method = sortCol.sortMethod ?? ((a: any, b: any) => {
       const colKey = sortCol.sortBy ?? sortCol.key
@@ -146,7 +145,6 @@ export function useTableData(
     return result
   })
 
-  // Data-cell columns only (exclude selection, expand, index)
   const visibleColumns = computed<TableColumn[]>(() => {
     return flatColumns.value.filter(c => !c.type || c.type === 'default')
   })

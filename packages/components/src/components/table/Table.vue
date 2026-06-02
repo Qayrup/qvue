@@ -25,22 +25,7 @@
     >
       <TableHeader
         :header-rows="headerRows"
-        :show-header="showHeader"
-        :sort-column-key="sortState.sortColumnKey.value"
-        :sort-order="sortState.sortOrder.value"
-        :column-widths="resizeState.columnWidths"
-        :fixed-offsets="fixedOffsets"
-        :is-resizing="resizeState.isResizing.value"
-        :resizing-column-key="resizeState.resizingColumnKey.value"
         :selection-column="selectionColumn"
-        :is-all-selected="selectionState.isAllSelected.value"
-        :is-indeterminate="selectionState.isIndeterminate.value"
-        :header-row-class-name="headerRowClassName"
-        :header-row-style="headerRowStyle"
-        :header-cell-class-name="headerCellClassName"
-        :header-cell-style="headerCellStyle"
-        :is-filtered-fn="filterState.isFilterActive"
-        :get-filter-values-fn="filterState.getColumnFilterValues"
         @sort-click="onSortClick"
         @header-click="(col, ev) => emit('header-click', { column: col, event: ev })"
         @header-contextmenu="(col, ev) => emit('header-contextmenu', { column: col, event: ev })"
@@ -59,26 +44,6 @@
         :selection-column="selectionColumn"
         :has-expand-column="hasExpandColumn"
         :index-column="indexColumn"
-        :show-summary="showSummary"
-        :sum-text="sumText"
-        :empty-text="emptyText"
-        :row-key="rowKey"
-        :size="size"
-        :indent="indent"
-        :tooltip-effect="tooltipEffect"
-        :tooltip-options="tooltipOptions"
-        :highlight-current-row="highlightCurrentRow"
-        :current-row-key="highlightState.currentRowKey.value"
-        :column-widths="resizeState.columnWidths"
-        :fixed-offsets="fixedOffsets"
-        :is-row-selected="selectionState.isRowSelected"
-        :is-row-selectable="selectionState.isRowSelectable"
-        :is-row-expanded="expandState.isExpanded"
-        :is-row-loading="expandState.isRowLoading"
-        :is-current-row="highlightState.isCurrentRow"
-        :row-expandable="rowExpandable"
-        :get-span="spanState.getSpan"
-        :is-cell-skipped="spanState.isSkipped"
         :summary-method="summaryMethod"
         :row-class-name="rowClassName"
         :row-style="rowStyle"
@@ -115,7 +80,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, useSlots } from 'vue'
+import { ref, computed, useSlots, provide, toRef } from 'vue'
 import type { TableProps, TableEmits, TableColumn, TableInstance } from './index'
 import TableHeader from './TableHeader.vue'
 import TableBody from './TableBody.vue'
@@ -130,6 +95,8 @@ import { useSpan } from './composables/useSpan'
 import { useHighlight } from './composables/useHighlight'
 import { useMultiHeader } from './composables/useMultiHeader'
 import { useLayout } from './composables/useLayout'
+import { TABLE_KEY } from './composables/useTableContext'
+import type { TableContext } from './composables/useTableContext'
 
 defineOptions({ name: 'QTable' })
 
@@ -159,44 +126,35 @@ const slots = useSlots()
 
 const wrapperRef = ref<HTMLElement | null>(null)
 
-// Header slot names for forwarding to TableHeader
 const headerSlotNames = computed(() =>
   Object.keys(slots).filter(name => name.startsWith('header-'))
 )
 
-// Centralized composable emit bridge
-type ComposableEmit = (event: string, payload: unknown) => void
-const composableEmit: ComposableEmit = (event, payload) => {
-  ;(emit as (event: string, ...args: unknown[]) => void)(event, payload)
-}
-
-// --- Composables ---
-const sortState = useSort(props, composableEmit)
-const filterState = useFilter(props, composableEmit)
-const expandState = useExpand(props, composableEmit)
-
-const sortStateRef = computed(() => ({
-  sortColumnKey: sortState.sortColumnKey.value,
-  sortOrder: sortState.sortOrder.value,
-}))
-
-const filterStateRef = computed(() => ({
-  filterValues: filterState.filterValues.value,
-}))
+// --- Composables with direct typed callbacks ---
+const sortState = useSort(props, (payload) => emit('sort-change', payload))
+const filterState = useFilter(props, (payload) => emit('filter-change', payload))
+const expandState = useExpand(props, (row, expanded) => emit('expand-change', { row, expanded }))
+const highlightState = useHighlight(props, (currentRow, oldCurrentRow) => emit('current-change', { currentRow, oldCurrentRow }))
+const resizeState = useResize(props, (column, newWidth, oldWidth) => emit('header-dragend', { column, newWidth, oldWidth }))
 
 const tableData = useTableData(
   props,
-  sortStateRef,
-  filterStateRef,
+  sortState.sortColumnKey,
+  sortState.sortOrder,
+  filterState.filterValues,
   expandState.expandedRowKeys,
   expandState.lazyChildrenCache,
   expandState.preservedRowKeys,
 )
 
-const resizeState = useResize(props, composableEmit)
-const selectionState = useSelection(props, composableEmit, tableData.displayData)
+const selectionState = useSelection(
+  props,
+  (selection, row) => emit('select', { selection, row }),
+  (selection) => emit('selection-change', { selection }),
+  tableData.displayData,
+)
+
 const spanState = useSpan(props, tableData.displayData, tableData.flatColumns)
-const highlightState = useHighlight(props, composableEmit)
 const multiHeader = useMultiHeader(computed(() => props.columns))
 const layout = useLayout(wrapperRef)
 
@@ -280,6 +238,60 @@ function onScroll() {
     }
   })
 }
+
+// === Provide context for child components ===
+const ctx: TableContext = {
+  size: toRef(props, 'size') as any,
+  border: toRef(props, 'border') as any,
+  stripe: toRef(props, 'stripe') as any,
+  rowKey: toRef(props, 'rowKey') as any,
+  indent: toRef(props, 'indent') as any,
+  fit: toRef(props, 'fit') as any,
+  showHeader: toRef(props, 'showHeader') as any,
+  showSummary: toRef(props, 'showSummary') as any,
+  sumText: toRef(props, 'sumText') as any,
+  emptyText: toRef(props, 'emptyText') as any,
+  flexible: toRef(props, 'flexible') as any,
+  tableLayout: toRef(props, 'tableLayout') as any,
+  scrollbarAlwaysOn: toRef(props, 'scrollbarAlwaysOn') as any,
+  nativeScrollbar: toRef(props, 'nativeScrollbar') as any,
+  tooltipEffect: toRef(props, 'tooltipEffect') as any,
+  tooltipOptions: toRef(props, 'tooltipOptions') as any,
+  highlightCurrentRow: toRef(props, 'highlightCurrentRow') as any,
+  scrollbarTabindex: toRef(props, 'scrollbarTabindex') as any,
+
+  sortColumnKey: sortState.sortColumnKey,
+  sortOrder: sortState.sortOrder,
+  columnWidths: resizeState.columnWidths,
+  fixedOffsets,
+  selectionColumn,
+  isAllSelected: selectionState.isAllSelected,
+  isIndeterminate: selectionState.isIndeterminate,
+  currentRowKey: highlightState.currentRowKey,
+  headerRows,
+  isResizing: resizeState.isResizing,
+  resizingColumnKey: resizeState.resizingColumnKey,
+
+  isFilterActive: filterState.isFilterActive,
+  getColumnFilterValues: filterState.getColumnFilterValues,
+
+  isRowSelected: selectionState.isRowSelected,
+  isRowSelectable: selectionState.isRowSelectable,
+  isRowExpanded: expandState.isExpanded,
+  isRowLoading: expandState.isRowLoading,
+  isCurrentRow: highlightState.isCurrentRow,
+  getSpan: spanState.getSpan,
+  isCellSkipped: spanState.isSkipped,
+  rowExpandable: props.rowExpandable,
+
+  onSortClick,
+  onResizeStart,
+  onFilterChange,
+  onToggleRowSelection,
+  onToggleRowExpansion,
+  onSetCurrentRow,
+}
+provide(TABLE_KEY, ctx)
 
 // --- Expose ---
 defineExpose<TableInstance>({

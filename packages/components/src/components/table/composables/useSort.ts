@@ -1,4 +1,4 @@
-import { ref, type Ref } from 'vue'
+import { ref } from 'vue'
 import type { TableColumn, TableProps, SortOrder, SortChangePayload } from '../index'
 
 export interface SortState {
@@ -8,12 +8,11 @@ export interface SortState {
 
 export function useSort(
   props: TableProps,
-  emit: (e: 'sort-change', payload: SortChangePayload) => void,
+  onSortChange: (payload: SortChangePayload) => void,
 ) {
   const sortColumnKey = ref<string | null>(null)
   const sortOrder = ref<SortOrder>(null)
 
-  // Initialize default sort
   if (props.defaultSort) {
     sortColumnKey.value = props.defaultSort.prop
     sortOrder.value = props.defaultSort.order
@@ -38,7 +37,7 @@ export function useSort(
       sortOrder.value = next ?? null
     }
 
-    emit('sort-change', { column: col, prop: key, order: sortOrder.value })
+    onSortChange({ column: col, prop: key, order: sortOrder.value })
   }
 
   function clearSort() {
@@ -52,8 +51,8 @@ export function useSort(
   }
 
   return {
-    sortColumnKey: sortColumnKey as Ref<string | null>,
-    sortOrder: sortOrder as Ref<SortOrder>,
+    sortColumnKey,
+    sortOrder,
     toggleSort,
     clearSort,
     sort,

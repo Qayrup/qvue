@@ -1,13 +1,10 @@
-import { ref, reactive, onUnmounted, type Ref } from 'vue'
+import { ref, reactive, onUnmounted } from 'vue'
 import type { TableColumn, TableProps } from '../index'
 
-export interface ResizeState {
-  columnWidths: Record<string, number>
-  isResizing: boolean
-  resizingColumnKey: string | null
-}
-
-export function useResize(props: TableProps, emit: (e: 'header-dragend', payload: { column: TableColumn; newWidth: number; oldWidth: number }) => void) {
+export function useResize(
+  props: TableProps,
+  onHeaderDragend: (column: TableColumn, newWidth: number, oldWidth: number) => void,
+) {
   const columnWidths = reactive<Record<string, number>>({})
   const isResizing = ref(false)
   const resizingColumnKey = ref<string | null>(null)
@@ -79,17 +76,10 @@ export function useResize(props: TableProps, emit: (e: 'header-dragend', payload
     resizeCol = null
 
     if (col && newWidth !== oldWidth) {
-      emit('header-dragend', { column: col, newWidth, oldWidth })
+      onHeaderDragend(col, newWidth, oldWidth)
     }
   }
 
-  function getColumnWidth(col: TableColumn): string | number | undefined {
-    const key = col.columnKey ?? col.key
-    if (columnWidths[key] !== undefined) return columnWidths[key]
-    return col.width
-  }
-
-  // Cleanup on unmount
   onUnmounted(() => {
     if (rafId !== null) {
       cancelAnimationFrame(rafId)
@@ -106,7 +96,6 @@ export function useResize(props: TableProps, emit: (e: 'header-dragend', payload
     isResizing,
     resizingColumnKey,
     handleResizeStart,
-    getColumnWidth,
   }
 }
 

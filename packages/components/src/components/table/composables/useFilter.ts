@@ -1,4 +1,4 @@
-import { ref, watch, type Ref } from 'vue'
+import { ref, watch } from 'vue'
 import type { TableColumn, TableProps, FilterChangePayload } from '../index'
 
 export interface FilterState {
@@ -7,11 +7,10 @@ export interface FilterState {
 
 export function useFilter(
   props: TableProps,
-  emit: (e: 'filter-change', payload: FilterChangePayload) => void,
+  onFilterChange: (payload: FilterChangePayload) => void,
 ) {
   const filterValues = ref<Map<string, any[]>>(new Map())
 
-  // Initialize from column filteredValue props
   function initFilters() {
     const map = new Map<string, any[]>()
     for (const col of props.columns) {
@@ -38,7 +37,7 @@ export function useFilter(
     const newMap = new Map(filterValues.value)
     newMap.set(key, values)
     filterValues.value = newMap
-    emit('filter-change', { column: col, values })
+    onFilterChange({ column: col, values })
   }
 
   function clearFilter(columnKey?: string) {

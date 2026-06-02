@@ -1,34 +1,28 @@
-import { ref, watch, computed, type Ref, type ComputedRef } from 'vue'
-import type { TableProps, TableColumn, FlatRow } from '../index'
+import { ref, watch, computed, type ComputedRef } from 'vue'
+import type { TableProps, FlatRow } from '../index'
 
 export function useSelection(
   props: TableProps,
-  emit: (e: 'select' | 'select-all' | 'selection-change', payload: any) => void,
+  onSelect: (selection: any[], row: any) => void,
+  onSelectionChange: (selection: any[]) => void,
   displayData: ComputedRef<FlatRow[]>,
 ) {
   const selectedRowKeys = ref<Set<string | number>>(new Set())
 
-  // Clear selection when data changes (unless reserveSelection)
   watch(() => props.data, () => {
     if (!props.reserveSelection) {
       selectedRowKeys.value = new Set()
     }
   })
 
-  // Find the selection column
-  const selectionColumn = computed<TableColumn | undefined>(() => {
-    return props.columns.find(c => c.type === 'selection')
-  })
+  const onSelectAll = () => {
+    // handled internally
+  }
 
-  // Currently selected row objects (from current displayData)
-  const selectedRows = computed<any[]>(() => {
-    return displayData.value.filter(row => {
-      const key = row._meta?._rowKey ?? row[props.rowKey ?? 'id']
-      return selectedRowKeys.value.has(key)
-    })
-  })
+  const selectionColumn = computed(() =>
+    props.columns.find(c => c.type === 'selection'),
+  )
 
-  // Selectable rows
   const selectableRows = computed<FlatRow[]>(() => {
     if (!selectionColumn.value?.selectable) return displayData.value
     const fn = selectionColumn.value.selectable
@@ -59,7 +53,6 @@ export function useSelection(
     const newSet = new Set(selectedRowKeys.value)
     const target = selected ?? !newSet.has(key)
 
-    // Respect selectable
     if (selectionColumn.value?.selectable) {
       const idx = displayData.value.indexOf(row)
       if (!selectionColumn.value.selectable(row, idx)) return
@@ -73,8 +66,8 @@ export function useSelection(
     selectedRowKeys.value = newSet
 
     const selection = getSelectedRows()
-    emit('select', { selection, row })
-    emit('selection-change', { selection })
+    onSelect(selection, row)
+    onSelectionChange(selection)
   }
 
   function toggleAllSelection() {
@@ -99,8 +92,7 @@ export function useSelection(
     selectedRowKeys.value = newSet
 
     const selection = getSelectedRows()
-    emit('select-all', { selection })
-    emit('selection-change', { selection })
+    onSelectionChange(selection)
   }
 
   function clearSelection() {
@@ -126,7 +118,6 @@ export function useSelection(
   return {
     selectedRowKeys,
     selectionColumn,
-    selectedRows,
     selectableRows,
     isAllSelected,
     isIndeterminate,
