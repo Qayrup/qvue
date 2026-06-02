@@ -1,0 +1,246 @@
+@use '../../styles/mixins.scss' as *;
+@use '../../styles/variables.scss' as *;
+
+// === CSS Variables ===
+:root {
+  --q-menu-bg-color: #ffffff;
+  --q-menu-text-color: var(--q-text-primary);
+  --q-menu-active-color: var(--q-color-primary);
+  --q-menu-hover-bg: var(--q-color-primary-light-9);
+  --q-menu-active-bg: var(--q-color-primary-light-9);
+  --q-menu-border-color: var(--q-border-color-lighter);
+  --q-menu-item-height: 56px;
+  --q-menu-item-font-size: 14px;
+  --q-menu-item-horizontal-padding: 20px;
+  --q-menu-submenu-indent: 20px;
+  --q-menu-tooltip-bg: #303133;
+  --q-menu-tooltip-text: #ffffff;
+  --q-menu-popup-bg: #ffffff;
+  --q-menu-popup-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  --q-menu-divider-color: var(--q-border-color-lighter);
+}
+
+// === QMenu ===
+@include b(menu) {
+  background-color: var(--q-menu-bg-color);
+  color: var(--q-menu-text-color);
+  border-right: 1px solid var(--q-menu-border-color);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  outline: none;
+  transition: width 0.3s;
+
+  // Horizontal mode
+  @include m(horizontal) {
+    display: flex;
+    flex-wrap: nowrap;
+    border-right: none;
+    border-bottom: 1px solid var(--q-menu-border-color);
+
+    // Submenu popup in horizontal mode
+    .q-menu--popup {
+      position: absolute;
+      min-width: 160px;
+      background: var(--q-menu-popup-bg);
+      border-radius: $border-radius-base;
+      box-shadow: var(--q-menu-popup-shadow);
+      padding: 4px 0;
+      z-index: var(--q-z-popup);
+    }
+  }
+
+  // Dark theme
+  @include m(dark) {
+    --q-menu-bg-color: #304156;
+    --q-menu-text-color: #bfcbd9;
+    --q-menu-active-color: var(--q-color-primary);
+    --q-menu-hover-bg: #263445;
+    --q-menu-active-bg: #263445;
+    --q-menu-border-color: transparent;
+    --q-menu-popup-bg: #1f2d3d;
+    --q-menu-divider-color: rgba(255, 255, 255, 0.08);
+
+    background-color: var(--q-menu-bg-color);
+    color: var(--q-menu-text-color);
+
+    .q-menu-item,
+    .q-sub-menu__title {
+      &:hover {
+        background-color: var(--q-menu-hover-bg);
+      }
+      @include when(active) {
+        color: #ffffff;
+      }
+    }
+  }
+
+  // Collapsed state
+  @include when(collapsed) {
+    width: 64px;
+
+    .q-menu-item .q-menu-item__label,
+    .q-sub-menu__title .q-sub-menu__label,
+    .q-sub-menu__title .q-sub-menu__arrow,
+    .q-menu-item-group__title {
+      display: none;
+    }
+
+    .q-sub-menu__title .q-menu-item__icon {
+      margin-right: 0;
+    }
+  }
+}
+
+// === SubMenu ===
+@include b(sub-menu) {
+  // Trigger title
+  &__title {
+    display: flex;
+    align-items: center;
+    height: var(--q-menu-item-height);
+    padding: 0 var(--q-menu-item-horizontal-padding);
+    font-size: var(--q-menu-item-font-size);
+    cursor: pointer;
+    color: var(--q-menu-text-color);
+    transition: background-color 0.2s, color 0.2s;
+    user-select: none;
+    white-space: nowrap;
+
+    &:hover {
+      background-color: var(--q-menu-hover-bg);
+    }
+
+    @include when(active) {
+      color: var(--q-menu-active-color);
+    }
+
+    @include when(disabled) {
+      @include disabled;
+    }
+  }
+
+  &__label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__arrow {
+    font-size: 12px;
+    margin-left: auto;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+
+    @include when(opened) {
+      transform: rotate(180deg);
+    }
+  }
+
+  // Sub menu content (children)
+  &__content {
+    overflow: hidden;
+    transition: height 0.3s;
+  }
+}
+
+// === MenuItem ===
+@include b(menu-item) {
+  list-style: none;
+  color: var(--q-menu-text-color);
+  transition: background-color 0.2s, color 0.2s;
+  box-sizing: border-box;
+
+  &:hover {
+    background-color: var(--q-menu-hover-bg);
+  }
+
+  @include when(active) {
+    color: var(--q-menu-active-color);
+    background-color: var(--q-menu-active-bg);
+  }
+
+  @include when(disabled) {
+    @include disabled;
+  }
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    height: var(--q-menu-item-height);
+    padding: 0 var(--q-menu-item-horizontal-padding);
+    font-size: var(--q-menu-item-font-size);
+    cursor: pointer;
+    color: inherit;
+    text-decoration: none;
+    user-select: none;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+
+  &__icon {
+    margin-right: 8px;
+    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  &__label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// === MenuItemGroup ===
+@include b(menu-item-group) {
+  &__title {
+    font-size: 12px;
+    color: var(--q-text-secondary);
+    padding: 8px var(--q-menu-item-horizontal-padding);
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__items {
+    padding: 0;
+  }
+}
+
+// === MenuDivider ===
+.q-menu-divider {
+  height: 1px;
+  margin: 4px 0;
+  background-color: var(--q-menu-divider-color);
+}
+
+// === Popup menu ===
+@include b(menu--popup) {
+  margin: 0;
+  padding: 4px 0;
+  border: none;
+  min-width: 160px;
+  box-shadow: var(--q-menu-popup-shadow);
+
+  .q-menu-item {
+    height: 36px;
+    padding: 0 16px;
+  }
+
+  .q-sub-menu__title {
+    height: 36px;
+    padding: 0 16px;
+  }
+
+  .q-sub-menu__content {
+    .q-menu-item,
+    .q-sub-menu__title {
+      padding-left: 36px;
+    }
+  }
+}

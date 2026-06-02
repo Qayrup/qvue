@@ -2,8 +2,9 @@ import type { App } from 'vue'
 import './styles/index.scss'
 import { Button } from './components/button'
 import { Table } from './components/table'
+import { Menu, MenuItem, SubMenu, MenuItemGroup } from './components/menu'
 
-export { Button, Table }
+export { Button, Table, Menu, MenuItem, SubMenu, MenuItemGroup }
 export type { ButtonProps, ButtonEmits, ButtonType, ButtonSize, ButtonNativeType } from './components/button'
 export type {
   TableProps,
@@ -25,8 +26,20 @@ export type {
   RowMeta,
   TooltipOptions,
 } from './components/table'
+export type {
+  MenuProps,
+  MenuEmits,
+  MenuItemData,
+  MenuInstance,
+  MenuMode,
+  MenuTheme,
+  MenuTrigger,
+  SubMenuProps,
+  MenuItemProps,
+  MenuItemGroupProps,
+} from './components/menu'
 
-export const components = [Button, Table] as const
+export const components = [Button, Table, Menu, MenuItem, SubMenu, MenuItemGroup] as const
 
 export const install = (app: App) => {
   for (const comp of components) {
