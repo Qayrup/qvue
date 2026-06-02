@@ -1,0 +1,117 @@
+@use '../../styles/mixins.scss' as *;
+@use '../../styles/variables.scss' as *;
+
+:root {
+  --q-sidebar-width: 260px;
+  --q-sidebar-bg: var(--q-bg-color, #ffffff);
+  --q-sidebar-border-color: var(--q-border-color-lighter, #ebeef5);
+  --q-sidebar-text-color: var(--q-text-regular, #606266);
+  --q-sidebar-text-hover-color: var(--q-text-primary, #303133);
+  --q-sidebar-active-color: var(--q-color-primary, #409eff);
+  --q-sidebar-active-bg: var(--q-color-primary-light-9, #ecf5ff);
+  --q-sidebar-hover-bg: var(--q-border-color-extra-light, #f2f6fc);
+}
+
+@include b(sidebar) {
+  display: flex;
+  flex-direction: column;
+  width: var(--q-sidebar-width);
+  height: 100%;
+  background: var(--q-sidebar-bg);
+  border-right: 1px solid var(--q-sidebar-border-color);
+  overflow-y: auto;
+  padding: 24px 0;
+
+  // Nav wrapper
+  @include e(nav) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+// Group
+@include b(sidebar__group) {
+  & + & {
+    margin-top: 8px;
+  }
+}
+
+@include b(sidebar__group-title) {
+  display: flex;
+  align-items: center;
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--q-sidebar-text-hover-color);
+  cursor: pointer;
+  user-select: none;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+
+  &:hover {
+    color: var(--q-sidebar-active-color);
+  }
+}
+
+@include b(sidebar__group-arrow) {
+  margin-left: auto;
+  transition: transform 0.25s ease;
+  opacity: 0.5;
+
+  .q-sidebar__group.is-open & {
+    transform: rotate(90deg);
+  }
+}
+
+@include b(sidebar__group-items) {
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+@include b(sidebar__icon) {
+  margin-right: 8px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+// Link
+@include b(sidebar__link) {
+  display: flex;
+  align-items: center;
+  padding: 9px 20px 9px 44px;
+  font-size: 14px;
+  color: var(--q-sidebar-text-color);
+  text-decoration: none;
+  position: relative;
+  transition: color 0.2s, background-color 0.2s;
+  line-height: 1.5;
+
+  @include m(top) {
+    padding-left: 20px;
+  }
+
+  &:hover {
+    color: var(--q-sidebar-text-hover-color);
+    background-color: var(--q-sidebar-hover-bg);
+  }
+
+  @include when(active) {
+    color: var(--q-sidebar-active-color);
+    background-color: var(--q-sidebar-active-bg);
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 4px;
+      bottom: 4px;
+      width: 3px;
+      background-color: var(--q-sidebar-active-color);
+      border-radius: 0 2px 2px 0;
+    }
+  }
+}

@@ -1,0 +1,34 @@
+@use '../../styles/mixins.scss' as *;
+
+@include b(container) {
+  display: flex;
+  box-sizing: border-box;
+  min-height: 0;
+
+  &.is-vertical {
+    flex-direction: column;
+  }
+}
+
+@include b(header) {
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+@include b(aside) {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  overflow: auto;
+}
+
+@include b(main) {
+  flex: 1;
+  box-sizing: border-box;
+  overflow: auto;
+  min-height: 0;
+}
+
+@include b(footer) {
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
