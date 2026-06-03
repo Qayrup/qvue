@@ -1,0 +1,227 @@
+@use '../../styles/mixins.scss' as *;
+@use '../../styles/variables.scss' as *;
+
+@include b(tabs) {
+  --q-tabs-color: var(--q-text-regular, #606266);
+  --q-tabs-active-color: var(--q-color-primary, #409eff);
+  --q-tabs-border-color: var(--q-border-color-base, #dcdfe6);
+  --q-tabs-bg: var(--q-bg-color, #ffffff);
+  --q-tabs-tab-height: 40px;
+  --q-tabs-tab-padding: 0 16px;
+  --q-tabs-font-size: 14px;
+
+  display: flex;
+
+  // --- Position variants ---
+  &--top {
+    flex-direction: column;
+  }
+  &--bottom {
+    flex-direction: column-reverse;
+  }
+  &--left {
+    flex-direction: row;
+  }
+  &--right {
+    flex-direction: row-reverse;
+  }
+
+  // --- Tab nav ---
+  @include e(nav) {
+    display: flex;
+    position: relative;
+    flex-shrink: 0;
+
+    .q-tabs--top &,
+    .q-tabs--bottom & {
+      flex-direction: row;
+      border-bottom: 1px solid var(--q-tabs-border-color);
+    }
+    .q-tabs--bottom & {
+      border-bottom: none;
+      border-top: 1px solid var(--q-tabs-border-color);
+    }
+    .q-tabs--left &,
+    .q-tabs--right & {
+      flex-direction: column;
+    }
+    .q-tabs--left & {
+      border-right: 1px solid var(--q-tabs-border-color);
+    }
+    .q-tabs--right & {
+      border-left: 1px solid var(--q-tabs-border-color);
+    }
+  }
+
+  @include e(tab) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: var(--q-tabs-tab-height);
+    padding: var(--q-tabs-tab-padding);
+    font-size: var(--q-tabs-font-size);
+    color: var(--q-tabs-color);
+    background: none;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color $transition-duration-base;
+    box-sizing: border-box;
+    position: relative;
+
+    &:hover {
+      color: var(--q-tabs-active-color);
+    }
+
+    &.is-active {
+      color: var(--q-tabs-active-color);
+      font-weight: 500;
+    }
+
+    &.is-disabled {
+      @include disabled;
+      color: var(--q-text-disabled, #c0c4cc);
+    }
+  }
+
+  @include e(tab-close) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    color: var(--q-text-placeholder, #c0c4cc);
+
+    &:hover {
+      background-color: var(--q-text-placeholder, #c0c4cc);
+      color: #fff;
+    }
+  }
+
+  @include e(indicator) {
+    position: absolute;
+    z-index: 1;
+    background-color: var(--q-tabs-active-color);
+    transition: left $transition-duration-slow, width $transition-duration-slow,
+                top $transition-duration-slow, height $transition-duration-slow;
+
+    .q-tabs--top & {
+      bottom: -1px;
+      height: 2px;
+    }
+    .q-tabs--bottom & {
+      top: -1px;
+      height: 2px;
+    }
+    .q-tabs--left & {
+      right: -1px;
+      width: 2px;
+    }
+    .q-tabs--right & {
+      left: -1px;
+      width: 2px;
+    }
+  }
+
+  @include e(add-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--q-tabs-tab-height);
+    padding: 0 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--q-tabs-color);
+    font-size: 14px;
+
+    &:hover {
+      color: var(--q-tabs-active-color);
+    }
+  }
+
+  @include e(content) {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  // ========== Type: card ==========
+  &--card {
+    .q-tabs__nav {
+      border-bottom-color: var(--q-tabs-border-color);
+    }
+    .q-tabs__tab {
+      border: 1px solid transparent;
+      border-radius: $border-radius-base $border-radius-base 0 0;
+
+      &:hover {
+        background-color: var(--q-color-primary-light-9, #ecf5ff);
+      }
+
+      &.is-active {
+        background-color: var(--q-tabs-bg);
+        border-color: var(--q-tabs-border-color);
+        border-bottom-color: transparent;
+
+        .q-tabs--bottom & {
+          border-bottom-color: var(--q-tabs-border-color);
+          border-top-color: transparent;
+        }
+      }
+    }
+  }
+
+  // ========== Type: bar ==========
+  &--bar {
+    .q-tabs__nav {
+      border: none;
+      background-color: var(--q-color-primary-light-9, #ecf5ff);
+      border-radius: $border-radius-base;
+      padding: 2px;
+    }
+    .q-tabs__tab {
+      border-radius: $border-radius-base;
+      height: calc(var(--q-tabs-tab-height) - 4px);
+      line-height: calc(var(--q-tabs-tab-height) - 4px);
+
+      &.is-active {
+        background-color: var(--q-tabs-active-color);
+        color: #fff;
+      }
+    }
+    .q-tabs__indicator {
+      display: none;
+    }
+  }
+
+  // ========== Type: segment ==========
+  &--segment {
+    .q-tabs__nav {
+      border: none;
+      background-color: var(--q-bg-color-page, #f5f7fa);
+      border-radius: $border-radius-round;
+      padding: 2px;
+    }
+    .q-tabs__tab {
+      border-radius: $border-radius-round;
+      height: calc(var(--q-tabs-tab-height) - 4px);
+      line-height: calc(var(--q-tabs-tab-height) - 4px);
+      padding: 0 20px;
+
+      &.is-active {
+        background-color: var(--q-tabs-bg);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+    }
+    .q-tabs__indicator {
+      display: none;
+    }
+  }
+}
+
+@include b(tab-pane) {
+  padding: 12px 0;
+  box-sizing: border-box;
+}

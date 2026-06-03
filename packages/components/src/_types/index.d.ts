@@ -19,5 +19,23 @@ declare module 'vue' {
     QFooter: typeof import('../components/container').Footer
     QSidebar: typeof import('../components/sidebar').Sidebar
     QNavbar: typeof import('../components/navbar').Navbar
+    QRow: typeof import('../components/row').Row
+    QCol: typeof import('../components/col').Col
+    QSpace: typeof import('../components/space').Space
+    QDivider: typeof import('../components/divider').Divider
+    QCard: typeof import('../components/card').Card
+    QTabs: typeof import('../components/tabs').Tabs
+    QTabPane: typeof import('../components/tabs').TabPane
+    QCollapse: typeof import('../components/collapse').Collapse
+    QCollapseItem: typeof import('../components/collapse').CollapseItem
+    QSplit: typeof import('../components/split').Split
+    QSplitPane: typeof import('../components/split').SplitPane
+    QSkeleton: typeof import('../components/skeleton').Skeleton
+    QAffix: typeof import('../components/affix').Affix
+    QBackTop: typeof import('../components/backtop').BackTop
+    QScrollbar: typeof import('../components/scrollbar').Scrollbar
+    QAnchor: typeof import('../components/anchor').Anchor
+    QEmpty: typeof import('../components/empty').Empty
+    QResult: typeof import('../components/result').Result
   }
 }

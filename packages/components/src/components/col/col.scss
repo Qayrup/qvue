@@ -1,0 +1,70 @@
+@use '../../styles/mixins.scss' as *;
+@use '../../styles/variables.scss' as *;
+
+@include b(col) {
+  box-sizing: border-box;
+  flex: 1;
+  max-width: 100%;
+  min-width: 0;
+
+  // Generate span classes for each breakpoint
+  $breakpoints: (
+    '': 0,
+    '-xs': 0,
+    '-sm': $breakpoint-sm,
+    '-md': $breakpoint-md,
+    '-lg': $breakpoint-lg,
+    '-xl': $breakpoint-xl,
+    '-xxl': $breakpoint-xxl,
+  );
+
+  @each $suffix, $min-width in $breakpoints {
+    @if $min-width == 0 {
+      @for $i from 0 through 24 {
+        @if $i == 0 {
+          &--span#{$suffix}-#{$i} {
+            display: none;
+          }
+        } @else {
+          &--span#{$suffix}-#{$i} {
+            flex: 0 0 calc(#{$i} / 24 * 100%);
+            max-width: calc(#{$i} / 24 * 100%);
+          }
+        }
+        &--offset#{$suffix}-#{$i} {
+          margin-left: calc(#{$i} / 24 * 100%);
+        }
+        &--push#{$suffix}-#{$i} {
+          order: $i;
+        }
+        &--pull#{$suffix}-#{$i} {
+          order: -$i;
+        }
+      }
+    } @else {
+      @media (min-width: $min-width) {
+        @for $i from 0 through 24 {
+          @if $i == 0 {
+            &--span#{$suffix}-#{$i} {
+              display: none;
+            }
+          } @else {
+            &--span#{$suffix}-#{$i} {
+              flex: 0 0 calc(#{$i} / 24 * 100%);
+              max-width: calc(#{$i} / 24 * 100%);
+            }
+          }
+          &--offset#{$suffix}-#{$i} {
+            margin-left: calc(#{$i} / 24 * 100%);
+          }
+          &--push#{$suffix}-#{$i} {
+            order: $i;
+          }
+          &--pull#{$suffix}-#{$i} {
+            order: -$i;
+          }
+        }
+      }
+    }
+  }
+}

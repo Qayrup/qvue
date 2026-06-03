@@ -1,0 +1,34 @@
+@use '../../styles/mixins.scss' as *;
+@use '../../styles/variables.scss' as *;
+
+@include b(backtop) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: $border-radius-circle;
+  background-color: var(--q-bg-color, #ffffff);
+  border: 1px solid var(--q-border-color-base, #dcdfe6);
+  box-shadow: $shadow-base;
+  cursor: pointer;
+  color: var(--q-color-primary, #409eff);
+  padding: 0;
+  z-index: var(--q-z-popup, 100);
+  transition: background-color $transition-duration-base, box-shadow $transition-duration-base;
+
+  &:hover {
+    background-color: var(--q-color-primary-light-9, #ecf5ff);
+    box-shadow: $shadow-light;
+  }
+}
+
+.q-backtop-enter-active,
+.q-backtop-leave-active {
+  transition: opacity 0.3s, transform 0.3s;
+}
+.q-backtop-enter-from,
+.q-backtop-leave-to {
+  opacity: 0;
+  transform: scale(0.7);
+}

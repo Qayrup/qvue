@@ -1,0 +1,6 @@
+@use '../../styles/mixins.scss' as *;
+
+@include b(space) {
+  display: flex;
+  align-items: center;
+}

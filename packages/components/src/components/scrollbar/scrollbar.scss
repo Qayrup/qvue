@@ -1,0 +1,59 @@
+@use '../../styles/mixins.scss' as *;
+@use '../../styles/variables.scss' as *;
+
+@include b(scrollbar) {
+  --q-scrollbar-size: 6px;
+  --q-scrollbar-thumb-color: rgba(144, 147, 153, 0.3);
+  --q-scrollbar-thumb-hover-color: rgba(144, 147, 153, 0.5);
+  --q-scrollbar-track-color: transparent;
+
+  overflow: auto;
+  box-sizing: border-box;
+
+  &::-webkit-scrollbar {
+    width: var(--q-scrollbar-size);
+    height: var(--q-scrollbar-size);
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--q-scrollbar-track-color);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--q-scrollbar-thumb-color);
+    border-radius: calc(var(--q-scrollbar-size) / 2);
+
+    &:hover {
+      background: var(--q-scrollbar-thumb-hover-color);
+    }
+  }
+
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  // Firefox
+  scrollbar-width: thin;
+  scrollbar-color: var(--q-scrollbar-thumb-color) var(--q-scrollbar-track-color);
+
+  // Hover mode: hide scrollbar thumb until hover
+  &--hover {
+    &::-webkit-scrollbar-thumb {
+      background: transparent;
+    }
+
+    &:hover::-webkit-scrollbar-thumb {
+      background: var(--q-scrollbar-thumb-color);
+
+      &:hover {
+        background: var(--q-scrollbar-thumb-hover-color);
+      }
+    }
+
+    scrollbar-color: transparent transparent;
+
+    &:hover {
+      scrollbar-color: var(--q-scrollbar-thumb-color) var(--q-scrollbar-track-color);
+    }
+  }
+}

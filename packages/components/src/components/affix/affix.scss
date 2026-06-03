@@ -1,0 +1,10 @@
+@use '../../styles/mixins.scss' as *;
+
+@include b(affix) {
+  &__fixed {
+    // Fixed positioning set inline
+  }
+  &__placeholder {
+    flex-shrink: 0;
+  }
+}

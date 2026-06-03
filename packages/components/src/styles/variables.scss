@@ -25,6 +25,14 @@ $spacing-xl: 24px !default;
 $shadow-base: 0 2px 4px rgba(0, 0, 0, 0.12), 0 0 6px rgba(0, 0, 0, 0.04) !default;
 $shadow-light: 0 2px 12px 0 rgba(0, 0, 0, 0.1) !default;
 
+// === Breakpoints (Bootstrap 5) ===
+$breakpoint-xs: 0 !default;
+$breakpoint-sm: 576px !default;
+$breakpoint-md: 768px !default;
+$breakpoint-lg: 992px !default;
+$breakpoint-xl: 1200px !default;
+$breakpoint-xxl: 1400px !default;
+
 // === Transitions ===
 $transition-duration-fast: 0.1s !default;
 $transition-duration-base: 0.2s !default;

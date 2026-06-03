@@ -1,0 +1,43 @@
+@use '../../styles/mixins.scss' as *;
+@use '../../styles/variables.scss' as *;
+
+@include b(result) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px;
+  text-align: center;
+
+  @include e(icon) {
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @include e(title) {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--q-text-primary, #303133);
+    margin-bottom: 8px;
+  }
+
+  @include e(subtitle) {
+    font-size: 14px;
+    color: var(--q-text-secondary, #909399);
+    line-height: 1.6;
+    margin-bottom: 16px;
+    max-width: 480px;
+  }
+
+  @include e(content) {
+    margin-bottom: 16px;
+    max-width: 480px;
+  }
+
+  @include e(extra) {
+    display: flex;
+    gap: 12px;
+  }
+}

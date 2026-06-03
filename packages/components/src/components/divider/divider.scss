@@ -1,0 +1,59 @@
+@use '../../styles/mixins.scss' as *;
+
+@include b(divider) {
+  --q-divider-color: var(--q-border-color-base, #dcdfe6);
+
+  border: none;
+  margin: 0;
+  box-sizing: border-box;
+
+  &--horizontal {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    border-top: 1px solid var(--q-divider-color);
+
+    &.is-dashed {
+      border-top-style: dashed;
+    }
+
+    @include e(text) {
+      padding: 0 16px;
+      font-size: 14px;
+      color: var(--q-text-regular, #606266);
+      background: inherit;
+      white-space: nowrap;
+    }
+
+    &--left {
+      justify-content: flex-start;
+      .q-divider__text { padding-left: 0; }
+    }
+    &--center {
+      justify-content: center;
+    }
+    &--right {
+      justify-content: flex-end;
+      .q-divider__text { padding-right: 0; }
+    }
+  }
+
+  &--vertical {
+    display: inline-flex;
+    align-items: center;
+    height: 1em;
+    min-height: 1em;
+    border-left: 1px solid var(--q-divider-color);
+    vertical-align: middle;
+
+    &.is-dashed {
+      border-left-style: dashed;
+    }
+
+    @include e(text) {
+      padding: 8px 0;
+      writing-mode: vertical-rl;
+      white-space: nowrap;
+    }
+  }
+}

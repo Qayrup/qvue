@@ -1,0 +1,73 @@
+@use '../../styles/mixins.scss' as *;
+@use '../../styles/variables.scss' as *;
+
+@include b(collapse) {
+  --q-collapse-border-color: var(--q-border-color-lighter, #ebeef5);
+  --q-collapse-bg: var(--q-bg-color, #ffffff);
+  --q-collapse-header-height: 48px;
+
+  border: 1px solid var(--q-collapse-border-color);
+  border-radius: $border-radius-base;
+  overflow: hidden;
+}
+
+@include b(collapse-item) {
+  border-bottom: 1px solid var(--q-collapse-border-color);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  @include e(header) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: var(--q-collapse-header-height);
+    padding: 0 16px;
+    background-color: var(--q-collapse-bg);
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--q-text-primary, #303133);
+    text-align: left;
+    transition: background-color $transition-duration-base;
+    box-sizing: border-box;
+
+    &:hover {
+      background-color: var(--q-bg-color-page, #f5f7fa);
+    }
+
+    &.is-disabled {
+      @include disabled;
+    }
+  }
+
+  @include e(title) {
+    flex: 1;
+    padding-right: 8px;
+  }
+
+  @include e(arrow) {
+    flex-shrink: 0;
+    color: var(--q-text-secondary, #909399);
+    transition: transform $transition-duration-base;
+
+    &.is-open {
+      transform: rotate(180deg);
+    }
+  }
+
+  @include e(content) {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height $transition-duration-slow ease;
+  }
+
+  @include e(body) {
+    padding: 0 16px 16px 16px;
+    font-size: 14px;
+    color: var(--q-text-regular, #606266);
+    line-height: 1.6;
+  }
+}

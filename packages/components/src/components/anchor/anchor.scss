@@ -1,0 +1,63 @@
+@use '../../styles/mixins.scss' as *;
+@use '../../styles/variables.scss' as *;
+
+@include b(anchor) {
+  --q-anchor-active-color: var(--q-color-primary, #409eff);
+  --q-anchor-color: var(--q-text-regular, #606266);
+  --q-anchor-font-size: 14px;
+  --q-anchor-indicator-width: 2px;
+  --q-anchor-item-padding: 8px 16px;
+
+  position: relative;
+
+  @include e(list) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @include e(item) {
+    position: relative;
+    cursor: pointer;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: var(--q-anchor-indicator-width);
+      height: 16px;
+      background-color: transparent;
+      border-radius: 1px;
+      transition: background-color $transition-duration-base;
+    }
+
+    &.is-active {
+      &::before {
+        background-color: var(--q-anchor-active-color);
+      }
+    }
+  }
+
+  @include e(link) {
+    display: block;
+    padding: var(--q-anchor-item-padding);
+    font-size: var(--q-anchor-font-size);
+    color: var(--q-anchor-color);
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color $transition-duration-base;
+
+    .q-anchor__item.is-active & {
+      color: var(--q-anchor-active-color);
+      font-weight: 500;
+    }
+
+    .q-anchor__item:hover & {
+      color: var(--q-anchor-active-color);
+    }
+  }
+}
