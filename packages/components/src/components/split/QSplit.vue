@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, provide, ref, triggerRef, shallowRef } from 'vue'
+import { computed, onUnmounted, provide, ref, triggerRef, shallowRef } from 'vue'
 import type { SplitProps } from './index'
 import type { PaneInfo } from './composables/useSplit'
 import { SPLIT_KEY } from './composables/useSplit'
@@ -94,13 +94,21 @@ function onMouseMove(e: MouseEvent) {
   if (nextPane) nextPane.size.value = newNextSize
 }
 
-function onMouseUp() {
+function cleanupDrag() {
   dragState.value = null
   document.removeEventListener('mousemove', onMouseMove)
   document.removeEventListener('mouseup', onMouseUp)
   document.body.style.userSelect = ''
   document.body.style.cursor = ''
 }
+
+function onMouseUp() {
+  cleanupDrag()
+}
+
+onUnmounted(() => {
+  cleanupDrag()
+})
 
 const bars = computed(() => {
   const result: { index: number; disabled: boolean }[] = []

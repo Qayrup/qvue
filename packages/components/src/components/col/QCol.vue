@@ -6,7 +6,6 @@ import { ROW_KEY } from '../row/composables/useRow'
 defineOptions({ name: 'QCol' })
 
 const BREAKPOINTS = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'] as const
-type BP = (typeof BREAKPOINTS)[number]
 
 const props = withDefaults(defineProps<ColProps>(), {
   tag: 'div',

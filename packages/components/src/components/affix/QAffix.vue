@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { onMounted, onUnmounted, ref, type CSSProperties } from 'vue'
+import { computed, onMounted, onUnmounted, ref, type CSSProperties } from 'vue'
 import type { AffixProps, AffixEmits } from './index'
+import { useScrollTarget } from '../../composables/useScrollTarget'
 
 defineOptions({ name: 'QAffix' })
 
@@ -15,39 +16,35 @@ const isFixed = ref(false)
 const fixedStyle = ref<CSSProperties>({})
 const placeholderStyle = ref<CSSProperties>({})
 
-let scrollTarget: HTMLElement | Window = typeof window !== 'undefined' ? window : ({} as Window)
+const scrollTarget = useScrollTarget(computed(() => props.target))
 
-function resolveTarget(): HTMLElement | Window {
-  if (props.target && typeof window !== 'undefined') {
-    const el = document.querySelector(props.target)
-    if (el) return el as HTMLElement
-  }
-  return typeof window !== 'undefined' ? window : ({} as Window)
-}
+let rafPending = false
 
 function updatePosition() {
-  if (!wrapperRef.value) return
-  const rect = wrapperRef.value.getBoundingClientRect()
-  const container = scrollTarget instanceof Window
-    ? { top: 0, bottom: window.innerHeight, width: window.innerWidth }
-    : (scrollTarget as HTMLElement).getBoundingClientRect()
+  if (rafPending) return
+  rafPending = true
+  requestAnimationFrame(() => {
+    rafPending = false
+    if (!wrapperRef.value) return
+    const rect = wrapperRef.value.getBoundingClientRect()
+    const container = scrollTarget.value instanceof Window
+      ? { top: 0, bottom: window.innerHeight, width: window.innerWidth }
+      : (scrollTarget.value as HTMLElement).getBoundingClientRect()
 
-  if (props.position === 'top') {
-    if (rect.top <= props.offsetTop) {
-      isFixed.value = true
-      fixture()
+    if (props.position === 'top') {
+      if (rect.top <= props.offsetTop) {
+        if (!isFixed.value) { isFixed.value = true; fixture() }
+      } else {
+        if (isFixed.value) release()
+      }
     } else {
-      release()
+      if (rect.bottom >= container.bottom - (props.offsetBottom ?? 0)) {
+        if (!isFixed.value) { isFixed.value = true; fixture() }
+      } else {
+        if (isFixed.value) release()
+      }
     }
-  } else {
-    if (rect.bottom >= container.bottom - (props.offsetBottom ?? 0)) {
-      isFixed.value = true
-      fixture()
-    } else {
-      release()
-    }
-  }
-  emit('change', isFixed.value)
+  })
 }
 
 function fixture() {
@@ -68,14 +65,15 @@ function release() {
 }
 
 onMounted(() => {
-  scrollTarget = resolveTarget()
-  scrollTarget.addEventListener('scroll', updatePosition)
+  const target = scrollTarget.value
+  target.addEventListener('scroll', updatePosition, { passive: true })
   window.addEventListener('resize', updatePosition)
   updatePosition()
 })
 
 onUnmounted(() => {
-  scrollTarget.removeEventListener('scroll', updatePosition)
+  const target = scrollTarget.value
+  target.removeEventListener('scroll', updatePosition)
   window.removeEventListener('resize', updatePosition)
 })
 </script>

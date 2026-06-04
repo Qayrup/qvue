@@ -46,9 +46,7 @@
     font-size: var(--q-anchor-font-size);
     color: var(--q-anchor-color);
     text-decoration: none;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    @include ellipsis;
     transition: color $transition-duration-base;
 
     .q-anchor__item.is-active & {

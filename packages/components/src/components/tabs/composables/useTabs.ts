@@ -1,5 +1,5 @@
 import type { InjectionKey, Ref } from 'vue'
-import { inject, provide, ref } from 'vue'
+import { inject } from 'vue'
 
 export interface TabPaneData {
   name: string | number

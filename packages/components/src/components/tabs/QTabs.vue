@@ -15,6 +15,7 @@ const activeName = ref<string | number>(props.modelValue ?? '')
 const panes = ref<TabPaneData[]>([])
 
 const navRef = ref<HTMLElement | null>(null)
+const tabRefs: Record<string, HTMLElement | null> = {}
 const indicatorStyle = ref<Record<string, string>>({})
 
 function addPane(pane: TabPaneData) {
@@ -53,7 +54,6 @@ async function setActive(name: string | number) {
     if (!ok) return
   }
 
-  const prevName = activeName.value
   activeName.value = name
   emit('update:modelValue', name)
   emit('tab-click', { name, label: pane.label })
@@ -69,9 +69,7 @@ watch(() => props.modelValue, (val) => {
 
 function updateIndicator() {
   if (!navRef.value || props.type !== 'line') return
-  const items = navRef.value.querySelectorAll('.q-tabs__tab')
-  const idx = panes.value.findIndex(p => p.name === activeName.value)
-  const el = items[idx] as HTMLElement | undefined
+  const el = tabRefs[String(activeName.value)]
   if (!el) {
     indicatorStyle.value = { display: 'none' }
     return
@@ -129,6 +127,7 @@ function handleAdd() {
       <button
         v-for="pane in panes"
         :key="pane.name"
+        :ref="(el) => { tabRefs[String(pane.name)] = el as HTMLElement | null }"
         :class="[
           'q-tabs__tab',
           { 'is-active': activeName === pane.name, 'is-disabled': pane.disabled },

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { computed, type CSSProperties } from 'vue'
 import type { ScrollbarProps } from './index'
+import { toPx } from '../../composables/toPx'
 
 defineOptions({ name: 'QScrollbar' })
 
@@ -8,11 +9,6 @@ const props = withDefaults(defineProps<ScrollbarProps>(), {
   mode: 'hover',
   tag: 'div',
 })
-
-const toPx = (val: string | number | undefined): string | undefined => {
-  if (val === undefined) return undefined
-  return typeof val === 'number' ? `${val}px` : val
-}
 
 const wrapperStyle = computed<CSSProperties>(() => {
   const style: CSSProperties = {}

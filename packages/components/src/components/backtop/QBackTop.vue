@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref, type StyleValue } from 'vue'
+import { computed, onMounted, onUnmounted, ref, type CSSProperties } from 'vue'
 import type { BackTopProps, BackTopEmits } from './index'
+import { useScrollTarget } from '../../composables/useScrollTarget'
 
 defineOptions({ name: 'QBackTop' })
 
@@ -12,46 +13,38 @@ const props = withDefaults(defineProps<BackTopProps>(), {
 const emit = defineEmits<BackTopEmits>()
 
 const visible = ref(false)
-let scrollTarget: HTMLElement | Window = typeof window !== 'undefined' ? window : ({} as Window)
+const scrollTarget = useScrollTarget(computed(() => props.target))
 let rafId = 0
-
-function resolveTarget() {
-  if (props.target && typeof window !== 'undefined') {
-    const el = document.querySelector(props.target)
-    if (el) return el as HTMLElement
-  }
-  return typeof window !== 'undefined' ? window : ({} as Window)
-}
 
 function onScroll() {
   if (rafId) return
   rafId = requestAnimationFrame(() => {
     rafId = 0
-    const scrollTop = scrollTarget instanceof Window
+    const target = scrollTarget.value
+    const scrollTop = target instanceof Window
       ? window.pageYOffset || document.documentElement.scrollTop
-      : (scrollTarget as HTMLElement).scrollTop
+      : (target as HTMLElement).scrollTop
     visible.value = scrollTop >= props.visibilityHeight
   })
 }
 
 function scrollToTop() {
-  scrollTarget.scrollTo({ top: 0, behavior: 'smooth' })
+  scrollTarget.value.scrollTo({ top: 0, behavior: 'smooth' })
   emit('click')
 }
 
-const btnStyle = computed<StyleValue>(() => ({
+const btnStyle = computed<CSSProperties>(() => ({
   position: 'fixed',
   right: `${props.right}px`,
   bottom: `${props.bottom}px`,
 }))
 
 onMounted(() => {
-  scrollTarget = resolveTarget()
-  scrollTarget.addEventListener('scroll', onScroll, { passive: true })
+  scrollTarget.value.addEventListener('scroll', onScroll, { passive: true })
 })
 
 onUnmounted(() => {
-  scrollTarget.removeEventListener('scroll', onScroll)
+  scrollTarget.value.removeEventListener('scroll', onScroll)
   if (rafId) cancelAnimationFrame(rafId)
 })
 </script>

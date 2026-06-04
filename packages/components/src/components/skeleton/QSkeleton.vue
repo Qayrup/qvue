@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { computed, type CSSProperties } from 'vue'
 import type { SkeletonProps } from './index'
+import { toPx } from '../../composables/toPx'
 
 defineOptions({ name: 'QSkeleton' })
 
@@ -11,11 +12,6 @@ const props = withDefaults(defineProps<SkeletonProps>(), {
   rows: 3,
   tag: 'div',
 })
-
-const toPx = (val: string | number | undefined): string | undefined => {
-  if (val === undefined) return undefined
-  return typeof val === 'number' ? `${val}px` : val
-}
 
 const itemStyle = computed<CSSProperties>(() => ({
   width: toPx(props.width),

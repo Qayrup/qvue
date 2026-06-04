@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { TabPaneProps } from './index'
 import { useTabsContext } from './composables/useTabs'
 
@@ -25,19 +25,15 @@ onUnmounted(() => {
 })
 
 const isActive = computed(() => tabs?.activeName.value === props.name)
-const shouldRender = computed(() => {
-  if (!tabs) return true
-  if (!tabs.lazy.value) return true
-  // When lazy and was never active, only render if it's currently active
-  if (isActive.value) return true
-  // Keep previously rendered content alive
-  return isActive.value
-})
+const wasActive = ref(false)
 
-// Track if this pane was ever rendered (for lazy mode)
-const everRendered = computed(() => {
+watch(isActive, (val) => {
+  if (val) wasActive.value = true
+}, { immediate: true })
+
+const showContent = computed(() => {
   if (!tabs?.lazy.value) return true
-  return isActive.value
+  return wasActive.value
 })
 </script>
 
@@ -47,7 +43,7 @@ const everRendered = computed(() => {
     :class="['q-tab-pane', { 'is-active': isActive }]"
     role="tabpanel"
   >
-    <slot v-if="everRendered" />
+    <slot v-if="showContent" />
   </div>
 </template>
 
