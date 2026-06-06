@@ -2,4 +2,5 @@ node_modules
 dist
 *.local
 .DS_Store
-.vitepress/cache
+packages/docs/.vitepress/cache/
+packages/docs/.vitepress/dist/

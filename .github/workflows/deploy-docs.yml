@@ -1,0 +1,56 @@
+name: Deploy Docs
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'packages/docs/**'
+      - '.github/workflows/deploy-docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - run: pnpm install
+
+      - name: Build VitePress docs
+        run: pnpm docs:build
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: packages/docs/.vitepress/dist
+          publish_branch: gh-pages
+
+      - name: Deploy to Gitee Pages
+        if: ${{ secrets.GITEE_TOKEN != '' }}
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          cd packages/docs/.vitepress/dist
+          git init
+          git checkout -b pages
+          git add -A
+          git commit -m "docs: deploy [skip ci]"
+          git remote add gitee "https://oauth2:${GITEE_TOKEN}@gitee.com/qayrup/qvue.git"
+          git push -f gitee pages:pages
+          echo "Gitee Pages 已部署到 https://qayrup.gitee.io/qvue"
