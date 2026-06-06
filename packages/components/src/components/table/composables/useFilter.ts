@@ -26,7 +26,10 @@ export function useFilter(
   }
 
   initFilters()
-  watch(() => props.columns, initFilters)
+
+  // Watch only column identity and filter-related properties instead of deep-watching all columns
+  const columnKeys = () => props.columns.map(c => (c.columnKey ?? c.key) + '|' + (c.filteredValue?.join(',') ?? ''))
+  watch(columnKeys, initFilters)
 
   function getColumnFilterValues(col: TableColumn): any[] {
     return filterValues.value.get(col.columnKey ?? col.key) ?? []

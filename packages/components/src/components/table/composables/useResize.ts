@@ -33,7 +33,8 @@ export function useResize(
     isResizing.value = true
     resizingColumnKey.value = key
     startX = e.clientX
-    startWidth = columnWidths[key] ?? (col.width ? (typeof col.width === 'number' ? col.width : parseFloat(col.width) || 100) : 100)
+    const w = col.width ? (typeof col.width === 'number' ? col.width : parseFloat(col.width)) : 100
+    startWidth = columnWidths[key] ?? (isNaN(w) ? 100 : w)
     resizeCol = col
     document.addEventListener('mousemove', onMove)
     document.addEventListener('mouseup', onUp)
@@ -50,7 +51,8 @@ export function useResize(
       if (!resizeCol || !lastEvent) return
       const key = resizingColumnKey.value!
       const delta = lastEvent.clientX - startX
-      const minW = resizeCol.minWidth ? (typeof resizeCol.minWidth === 'number' ? resizeCol.minWidth : parseFloat(resizeCol.minWidth) || 40) : 40
+      const mw = resizeCol.minWidth ? (typeof resizeCol.minWidth === 'number' ? resizeCol.minWidth : parseFloat(resizeCol.minWidth)) : 40
+      const minW = isNaN(mw) ? 40 : mw
       const newWidth = Math.max(minW, startWidth + delta)
       columnWidths[key] = newWidth
     })
@@ -60,6 +62,14 @@ export function useResize(
     if (rafId !== null) {
       cancelAnimationFrame(rafId)
       rafId = null
+      // Apply final delta from last mousemove event before canceling RAF
+      if (resizeCol && lastEvent && resizingColumnKey.value) {
+        const key = resizingColumnKey.value
+        const delta = lastEvent.clientX - startX
+        const mw = resizeCol.minWidth ? (typeof resizeCol.minWidth === 'number' ? resizeCol.minWidth : parseFloat(resizeCol.minWidth)) : 40
+        const minW = isNaN(mw) ? 40 : mw
+        columnWidths[key] = Math.max(minW, startWidth + delta)
+      }
     }
     const col = resizeCol
     const key = resizingColumnKey.value!

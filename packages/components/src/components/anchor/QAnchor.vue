@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, provide, ref } from 'vue'
+import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import type { AnchorProps, AnchorEmits, AnchorItem } from './index'
 import { ANCHOR_KEY } from './composables/useAnchor'
 import { useScrollTarget } from '../../composables/useScrollTarget'
@@ -18,7 +18,14 @@ const container = useScrollTarget(computed(() => props.container))
 let observer: IntersectionObserver | null = null
 const targetEls = new Map<string, HTMLElement>()
 
+function teardownObserver() {
+  observer?.disconnect()
+  observer = null
+  targetEls.clear()
+}
+
 function setupObserver() {
+  teardownObserver()
   if (typeof IntersectionObserver === 'undefined') return
   observer = new IntersectionObserver(
     (entries) => {
@@ -70,7 +77,7 @@ function scrollTo(href: string) {
   const el = document.getElementById(id)
   if (el) {
     const c = container.value
-    const targetTop = el.getBoundingClientRect().top + (c instanceof Window ? window.pageYOffset : (c as HTMLElement).scrollTop)
+    const targetTop = el.getBoundingClientRect().top + (c instanceof Window ? window.scrollY : (c as HTMLElement).scrollTop)
     const finalTop = targetTop - props.offsetTop - props.bound
 
     if (c instanceof Window) {
@@ -88,6 +95,11 @@ function handleClick(item: AnchorItem) {
 }
 
 onMounted(() => {
+  setupObserver()
+  observeTargets()
+})
+
+watch(() => props.items, () => {
   setupObserver()
   observeTargets()
 })

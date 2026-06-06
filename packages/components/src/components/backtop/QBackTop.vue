@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref, type CSSProperties } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch, type CSSProperties } from 'vue'
 import type { BackTopProps, BackTopEmits } from './index'
 import { useScrollTarget } from '../../composables/useScrollTarget'
 
@@ -22,7 +22,7 @@ function onScroll() {
     rafId = 0
     const target = scrollTarget.value
     const scrollTop = target instanceof Window
-      ? window.pageYOffset || document.documentElement.scrollTop
+      ? window.scrollY || document.documentElement.scrollTop
       : (target as HTMLElement).scrollTop
     visible.value = scrollTop >= props.visibilityHeight
   })
@@ -43,8 +43,17 @@ onMounted(() => {
   scrollTarget.value.addEventListener('scroll', onScroll, { passive: true })
 })
 
+watch(scrollTarget, (next, prev) => {
+  if (prev && prev !== next) {
+    prev.removeEventListener('scroll', onScroll)
+  }
+  if (next && next !== prev) {
+    next.addEventListener('scroll', onScroll, { passive: true })
+  }
+})
+
 onUnmounted(() => {
-  scrollTarget.value.removeEventListener('scroll', onScroll)
+  scrollTarget.value.removeEventListener('scroll', onScroll, { passive: true } as any)
   if (rafId) cancelAnimationFrame(rafId)
 })
 </script>

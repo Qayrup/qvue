@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref, type CSSProperties } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch, type CSSProperties } from 'vue'
 import type { AffixProps, AffixEmits } from './index'
 import { useScrollTarget } from '../../composables/useScrollTarget'
 
@@ -56,12 +56,14 @@ function fixture() {
   } else {
     fixedStyle.value = { position: 'fixed', bottom: `${props.offsetBottom ?? 0}px`, zIndex: 100 }
   }
+  emit('change', true)
 }
 
 function release() {
   isFixed.value = false
   fixedStyle.value = {}
   placeholderStyle.value = {}
+  emit('change', false)
 }
 
 onMounted(() => {
@@ -71,10 +73,23 @@ onMounted(() => {
   updatePosition()
 })
 
+watch(scrollTarget, (next, prev) => {
+  if (prev && prev !== next) {
+    prev.removeEventListener('scroll', updatePosition)
+  }
+  if (next && next !== prev) {
+    next.addEventListener('scroll', updatePosition, { passive: true })
+    updatePosition()
+  }
+})
+
 onUnmounted(() => {
   const target = scrollTarget.value
-  target.removeEventListener('scroll', updatePosition)
+  target.removeEventListener('scroll', updatePosition, { passive: true } as any)
   window.removeEventListener('resize', updatePosition)
+  if (rafPending) {
+    rafPending = false
+  }
 })
 </script>
 

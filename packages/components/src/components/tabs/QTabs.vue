@@ -35,6 +35,7 @@ function removePane(name: string | number) {
   const idx = panes.value.findIndex(p => p.name === name)
   if (idx > -1) {
     panes.value.splice(idx, 1)
+    delete tabRefs[String(name)]
     if (activeName.value === name && panes.value.length > 0) {
       const target = panes.value[Math.min(idx, panes.value.length - 1)]
       if (target && !target.disabled) {
@@ -50,8 +51,12 @@ async function setActive(name: string | number) {
   if (!pane || pane.disabled) return
 
   if (props.beforeLeave && activeName.value !== name) {
-    const ok = await props.beforeLeave(activeName.value, name)
-    if (!ok) return
+    try {
+      const ok = await props.beforeLeave(activeName.value, name)
+      if (!ok) return
+    } catch (_e) {
+      return
+    }
   }
 
   activeName.value = name

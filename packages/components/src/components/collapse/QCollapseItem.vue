@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, ref, nextTick } from 'vue'
+import { computed, ref, nextTick, onMounted } from 'vue'
 import type { CollapseItemProps } from './index'
 import { useCollapseContext } from './composables/useCollapse'
 
@@ -32,6 +32,12 @@ function updateHeight() {
   }
 }
 
+onMounted(() => {
+  if (isActive.value) {
+    void nextTick(() => updateHeight())
+  }
+})
+
 const headerClasses = computed(() => [
   'q-collapse-item__header',
   { 'is-active': isActive.value, 'is-disabled': props.disabled },
@@ -39,8 +45,8 @@ const headerClasses = computed(() => [
 </script>
 
 <template>
-  <div :class="['q-collapse-item', { 'is-active': isActive, 'is-disabled': disabled }]">
-    <button :class="headerClasses" type="button" :disabled="disabled" @click="toggle">
+  <div :class="['q-collapse-item', { 'is-active': isActive, 'is-disabled': props.disabled }]">
+    <button :class="headerClasses" type="button" :disabled="props.disabled" @click="toggle">
       <span class="q-collapse-item__title">
         <slot name="title">{{ title }}</slot>
       </span>
